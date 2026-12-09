@@ -84,7 +84,7 @@ table dTributo
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dTributo.parquet"]))),
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dTributo.parquet"]))),
 				    Tipos = Table.TransformColumnTypes(Fonte, {{"CodigoTributo", Int64.Type}, {"Tributo", type text}, {"Grupo", type text}, {"BaseIncidencia", type text}, {"AdministradaRFB", type logical}, {"PrimeiroMesKey", Int64.Type}, {"UltimoMesKey", Int64.Type}, {"ColunaOrigem", type text}})
 				in
 				    Tipos

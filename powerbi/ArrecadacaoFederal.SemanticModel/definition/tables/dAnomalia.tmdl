@@ -53,7 +53,7 @@ table dAnomalia
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dAnomalia.parquet"]))),
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dAnomalia.parquet"]))),
 				    Tipos = Table.TransformColumnTypes(Fonte, {{"Codigo", type text}, {"InicioKey", Int64.Type}, {"FimKey", Int64.Type}, {"Afeta", type text}, {"Motivo", type text}})
 				in
 				    Tipos

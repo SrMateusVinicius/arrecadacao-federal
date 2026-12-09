@@ -115,7 +115,7 @@ table _ControleCarga
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "_controle_carga.parquet"]))),
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "_controle_carga.parquet"]))),
 				    Tipos = Table.TransformColumnTypes(Fonte, {{"DataHoraCarga", type datetime}, {"ArquivoBronze", type text}, {"Sha256", type text}, {"PrimeiroMesKey", Int64.Type}, {"UltimoMesKey", Int64.Type}, {"LinhasFato", Int64.Type}, {"TotalGeralBi", type number}, {"ValoresNovos", Int64.Type}, {"ValoresRemovidos", Int64.Type}, {"ValoresRevisados", Int64.Type}, {"Alertas", Int64.Type}})
 				in
 				    Tipos

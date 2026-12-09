@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["pUrlDados", "fArrecadacao", "dTributo", "dUF", "dCalendario", "dLacuna", "dAnomalia", "_ControleCarga", "_Medidas"]
+annotation PBI_QueryOrder = ["pCaminhoSilver", "fArrecadacao", "dTributo", "dUF", "dCalendario", "dLacuna", "dAnomalia", "_ControleCarga", "_Medidas"]
 
 annotation PBI_ProTooling = ["DevMode"]
 

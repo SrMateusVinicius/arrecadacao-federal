@@ -11,7 +11,7 @@ Ele lê a **silver** gerada pelo pipeline Python (`extracao/main.py`) e é entre
 
 1. Nada a instalar: o relatório lê os Parquet direto do GitHub (`dados/silver/` do repositório público), sem caminho da sua máquina.
 2. Abra `powerbi\ArrecadacaoFederal.pbip` no Power BI Desktop (versão com PBIP/PBIR/TMDL, padrão em 2026).
-3. Na primeira atualização, se o Desktop pedir credencial para `raw.githubusercontent.com`, escolha **Anônimo**. O endereço fica no parâmetro **`pUrlDados`** (Transformar dados › Gerenciar parâmetros), terminando com `/`.
+3. Na primeira atualização, se o Desktop pedir credencial para `raw.githubusercontent.com`, escolha **Anônimo**. A base do `Web.Contents` é só o domínio `https://raw.githubusercontent.com/` (o teste de conexão do Service passa, como no Monitor de Inflação); o caminho `usuário/repositório/branch/dados/silver/` fica no parâmetro **`pCaminhoSilver`**, terminando com `/`.
 4. **Página Inicial › Atualizar.** O PBIP guarda a definição, não os dados.
 5. O visual **HTML Content** (AppSource, GUID `htmlContent443BE3AD55E043BF878BED274D3A6855`) está declarado no relatório e é baixado na primeira abertura. Se pedir, aceite habilitar visuais personalizados.
 6. Confira os números da seção **Validação** abaixo.
@@ -63,7 +63,7 @@ docs/medidas_dax.md                          catálogo completo das 87 medidas
 | `_Medidas` | Medidas | 87 medidas em 9 pastas (ver `docs/medidas_dax.md`) |
 
 Estrela com 3 relacionamentos 1:* unidirecionais por chaves inteiras; Data/Hora automática desligada; medidas implícitas desencorajadas;
-nenhuma coluna calculada; descrição em todas as tabelas, colunas e medidas; endereço da silver no parâmetro `pUrlDados` (GitHub, acesso anônimo).
+nenhuma coluna calculada; descrição em todas as tabelas, colunas e medidas; caminho da silver no GitHub no parâmetro `pCaminhoSilver` (acesso anônimo).
 
 ## Decisões técnicas
 

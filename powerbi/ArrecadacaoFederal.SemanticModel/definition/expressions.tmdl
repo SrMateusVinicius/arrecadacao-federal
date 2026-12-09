@@ -1,5 +1,5 @@
-/// Endereço da pasta silver no GitHub (termine com /). Transformar dados > Gerenciar parâmetros.
-expression pUrlDados = "https://raw.githubusercontent.com/SrMateusVinicius/arrecadacao-federal/main/dados/silver/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+/// Caminho da pasta silver dentro de raw.githubusercontent.com (usuário/repositório/branch/pasta/, termine com /).
+expression pCaminhoSilver = "SrMateusVinicius/arrecadacao-federal/main/dados/silver/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 56fd0dca-47f4-5865-9857-473739f5b3ec
 
 	annotation PBI_ResultType = Text

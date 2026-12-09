@@ -44,7 +44,7 @@ table dLacuna
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dLacuna.parquet"]))),
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dLacuna.parquet"]))),
 				    Tipos = Table.TransformColumnTypes(Fonte, {{"Grupo", type text}, {"InicioKey", Int64.Type}, {"FimKey", Int64.Type}, {"Motivo", type text}})
 				in
 				    Tipos

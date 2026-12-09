@@ -50,7 +50,7 @@ table fArrecadacao
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "fArrecadacao.parquet"]))),
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "fArrecadacao.parquet"]))),
 				    Tipos = Table.TransformColumnTypes(Fonte, {{"DataKey", Int64.Type}, {"CodigoUF", Int64.Type}, {"CodigoTributo", Int64.Type}, {"Valor", type number}})
 				in
 				    Tipos

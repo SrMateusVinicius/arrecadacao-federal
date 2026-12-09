@@ -7,7 +7,7 @@ from medidas import M
 NOME = "ArrecadacaoFederal"
 RAIZ = f"out/pbip/{NOME}.SemanticModel"
 DEF = f"{RAIZ}/definition"
-URL_PADRAO = "https://raw.githubusercontent.com/SrMateusVinicius/arrecadacao-federal/main/dados/silver/"
+CAMINHO_PADRAO = "SrMateusVinicius/arrecadacao-federal/main/dados/silver/"
 
 def tag(*partes):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "arrecadacao/" + "/".join(partes)))
@@ -30,7 +30,7 @@ TABELAS = {
               ("CodigoTributo", "int64", "0", True, None, "Código do tributo. Liga com dTributo.", "none"),
               ("Valor", "double", "#,0.00", True, None, "Valor arrecadado em R$ (pode ser negativo em ajustes da fonte). Use a medida [Arrecadação].", "sum")],
         m=r'''let
-    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "fArrecadacao.parquet"]))),
+    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "fArrecadacao.parquet"]))),
     Tipos = Table.TransformColumnTypes(Fonte, {{"DataKey", Int64.Type}, {"CodigoUF", Int64.Type}, {"CodigoTributo", Int64.Type}, {"Valor", type number}})
 in
     Tipos'''),
@@ -45,7 +45,7 @@ in
               ("UltimoMesKey", "int64", "0", True, None, "Último mês com valor (AAAAMMDD).", "none"),
               ("ColunaOrigem", "string", None, False, None, "Nome exato da coluna no CSV da Receita.", "none")],
         m=r'''let
-    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dTributo.parquet"]))),
+    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dTributo.parquet"]))),
     Tipos = Table.TransformColumnTypes(Fonte, {{"CodigoTributo", Int64.Type}, {"Tributo", type text}, {"Grupo", type text}, {"BaseIncidencia", type text}, {"AdministradaRFB", type logical}, {"PrimeiroMesKey", Int64.Type}, {"UltimoMesKey", Int64.Type}, {"ColunaOrigem", type text}})
 in
     Tipos'''),
@@ -59,7 +59,7 @@ in
               ("MapaLinha", "int64", "0", True, None, "Linha da peça no mapa em mosaico (HTML).", "none"),
               ("EhUF", "boolean", None, True, None, "Verdadeiro para as 27 UFs; falso para a linha de ajuste 'Não distribuído por UF' (ND).", "none")],
         m=r'''let
-    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dUF.parquet"]))),
+    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dUF.parquet"]))),
     Posicoes = #table(
         type table [SiglaUF = text, MapaColuna = Int64.Type, MapaLinha = Int64.Type],
         {{"RR", 2, 0}, {"AP", 4, 0}, {"AM", 1, 1}, {"PA", 3, 1}, {"MA", 4, 1}, {"CE", 5, 1}, {"RN", 6, 1},
@@ -86,7 +86,7 @@ in
               ("MesSequencial", "int64", "0", True, None, "Ano x 12 + mês: facilita janelas móveis e comparações.", "none"),
               ("EhUltimoMes", "boolean", None, True, None, "Verdadeiro no último mês com dados.", "none")],
         m=r'''let
-    Fato = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "fArrecadacao.parquet"]))),
+    Fato = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "fArrecadacao.parquet"]))),
     ChaveMin = List.Min(Fato[DataKey]),
     ChaveMax = List.Max(Fato[DataKey]),
     Inicio = #date(Number.IntegerDivide(ChaveMin, 10000), Number.Mod(Number.IntegerDivide(ChaveMin, 100), 100), 1),
@@ -114,7 +114,7 @@ in
               ("FimKey", "int64", "0", False, None, "Último mês da lacuna (AAAAMMDD).", "none"),
               ("Motivo", "string", None, False, None, "Explicação da lacuna.", "none")],
         m=r'''let
-    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dLacuna.parquet"]))),
+    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dLacuna.parquet"]))),
     Tipos = Table.TransformColumnTypes(Fonte, {{"Grupo", type text}, {"InicioKey", Int64.Type}, {"FimKey", Int64.Type}, {"Motivo", type text}})
 in
     Tipos'''),
@@ -126,7 +126,7 @@ in
               ("Afeta", "string", None, False, None, "O que a anomalia distorce (ex.: Distribuição por UF).", "none"),
               ("Motivo", "string", None, False, None, "Explicação da anomalia.", "none")],
         m=r'''let
-    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dAnomalia.parquet"]))),
+    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dAnomalia.parquet"]))),
     Tipos = Table.TransformColumnTypes(Fonte, {{"Codigo", type text}, {"InicioKey", Int64.Type}, {"FimKey", Int64.Type}, {"Afeta", type text}, {"Motivo", type text}})
 in
     Tipos'''),
@@ -144,7 +144,7 @@ in
               ("ValoresRevisados", "int64", "#,0", False, None, "Valores que mudaram desde a carga anterior.", "none"),
               ("Alertas", "int64", "0", False, None, "Alertas da validação.", "none")],
         m=r'''let
-    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "_controle_carga.parquet"]))),
+    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "_controle_carga.parquet"]))),
     Tipos = Table.TransformColumnTypes(Fonte, {{"DataHoraCarga", type datetime}, {"ArquivoBronze", type text}, {"Sha256", type text}, {"PrimeiroMesKey", Int64.Type}, {"UltimoMesKey", Int64.Type}, {"LinhasFato", Int64.Type}, {"TotalGeralBi", type number}, {"ValoresNovos", Int64.Type}, {"ValoresRemovidos", Int64.Type}, {"ValoresRevisados", Int64.Type}, {"Alertas", Int64.Type}})
 in
     Tipos'''),
@@ -201,7 +201,7 @@ def main():
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
         "version": "4.2", "settings": {}}, indent=2))
     escrever(f"{DEF}/database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
-    ordem = ["pUrlDados"] + list(TABELAS) + ["_Medidas"]
+    ordem = ["pCaminhoSilver"] + list(TABELAS) + ["_Medidas"]
     escrever(f"{DEF}/model.tmdl", "\n".join([
         "model Model", "\tculture: pt-BR", "\tdefaultPowerBIDataSourceVersion: powerBI_V3", "\tdiscourageImplicitMeasures",
         "\tsourceQueryCulture: pt-BR", "\tdataAccessOptions", "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
@@ -210,9 +210,9 @@ def main():
         'annotation PBI_ProTooling = ["DevMode"]', ""] +
         [f"ref table {q(t)}" for t in list(TABELAS) + ["_Medidas"]] + [""]))
     escrever(f"{DEF}/expressions.tmdl", "\n".join([
-        "/// Endereço da pasta silver no GitHub (termine com /). Transformar dados > Gerenciar parâmetros.",
-        f'expression pUrlDados = "{URL_PADRAO}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
-        f"\tlineageTag: {tag('e', 'pUrlDados')}", "", "\tannotation PBI_ResultType = Text", ""]))
+        "/// Caminho da pasta silver dentro de raw.githubusercontent.com (usuário/repositório/branch/pasta/, termine com /).",
+        f'expression pCaminhoSilver = "{CAMINHO_PADRAO}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
+        f"\tlineageTag: {tag('e', 'pCaminhoSilver')}", "", "\tannotation PBI_ResultType = Text", ""]))
     escrever(f"{DEF}/relationships.tmdl", "\n".join(
         sum([[f"relationship {tag('r', a, b, c, d)}", f"\tfromColumn: {q(a)}.{q(b)}", f"\ttoColumn: {q(c)}.{q(d)}", ""]
              for a, b, c, d in RELS], [])))

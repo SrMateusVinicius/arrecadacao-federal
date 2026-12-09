@@ -110,7 +110,7 @@ table dCalendario
 		mode: import
 		source =
 				let
-				    Fato = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "fArrecadacao.parquet"]))),
+				    Fato = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "fArrecadacao.parquet"]))),
 				    ChaveMin = List.Min(Fato[DataKey]),
 				    ChaveMax = List.Max(Fato[DataKey]),
 				    Inicio = #date(Number.IntegerDivide(ChaveMin, 10000), Number.Mod(Number.IntegerDivide(ChaveMin, 100), 100), 1),

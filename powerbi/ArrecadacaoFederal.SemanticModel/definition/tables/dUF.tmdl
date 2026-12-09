@@ -76,7 +76,7 @@ table dUF
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dUF.parquet"]))),
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/", [RelativePath = pCaminhoSilver & "dUF.parquet"]))),
 				    Posicoes = #table(
 				        type table [SiglaUF = text, MapaColuna = Int64.Type, MapaLinha = Int64.Type],
 				        {{"RR", 2, 0}, {"AP", 4, 0}, {"AM", 1, 1}, {"PA", 3, 1}, {"MA", 4, 1}, {"CE", 5, 1}, {"RN", 6, 1},
