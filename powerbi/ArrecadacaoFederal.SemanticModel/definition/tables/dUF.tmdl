@@ -1,0 +1,95 @@
+/// Dimensão: 27 UFs com região, código IBGE e posição no mapa em mosaico, mais a linha de ajuste ND (Não distribuído por UF).
+table dUF
+	lineageTag: 0e74bf46-636f-56e4-92c9-5725295a313f
+
+	/// Código IBGE da UF.
+	column CodigoUF
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8b8ce9a-e42a-5423-817e-b2ea286e8220
+		summarizeBy: none
+		sourceColumn: CodigoUF
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sigla da UF.
+	column SiglaUF
+		dataType: string
+		lineageTag: 7bbe7691-c659-55a4-b811-83d516b56ee3
+		summarizeBy: none
+		sourceColumn: SiglaUF
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nome da UF.
+	column UF
+		dataType: string
+		lineageTag: 03f00fcf-cf4c-5b2b-9c14-178c7403e545
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Região geográfica.
+	column Regiao
+		dataType: string
+		lineageTag: c39a4588-ca84-50d1-8748-f6355d6c5928
+		summarizeBy: none
+		sourceColumn: Regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Coluna da peça no mapa em mosaico (HTML).
+	column MapaColuna
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8e7c2e54-8dd3-5f67-b761-90d0b84400e9
+		summarizeBy: none
+		sourceColumn: MapaColuna
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Linha da peça no mapa em mosaico (HTML).
+	column MapaLinha
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33c3ddf0-3463-5433-886a-e48aedeb401f
+		summarizeBy: none
+		sourceColumn: MapaLinha
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Verdadeiro para as 27 UFs; falso para a linha de ajuste 'Não distribuído por UF' (ND).
+	column EhUF
+		dataType: boolean
+		isHidden
+		lineageTag: 156e4237-4c6d-596e-8880-d1bfd42747f9
+		summarizeBy: none
+		sourceColumn: EhUF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dUF = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dUF.parquet"]))),
+				    Posicoes = #table(
+				        type table [SiglaUF = text, MapaColuna = Int64.Type, MapaLinha = Int64.Type],
+				        {{"RR", 2, 0}, {"AP", 4, 0}, {"AM", 1, 1}, {"PA", 3, 1}, {"MA", 4, 1}, {"CE", 5, 1}, {"RN", 6, 1},
+				         {"AC", 0, 2}, {"RO", 1, 2}, {"MT", 2, 2}, {"TO", 3, 2}, {"PI", 4, 2}, {"PE", 5, 2}, {"PB", 6, 2},
+				         {"MS", 2, 3}, {"GO", 3, 3}, {"DF", 4, 3}, {"BA", 5, 3}, {"AL", 6, 3},
+				         {"SP", 3, 4}, {"MG", 4, 4}, {"ES", 5, 4}, {"SE", 6, 4}, {"PR", 2, 5}, {"RJ", 4, 5}, {"SC", 2, 6}, {"RS", 2, 7}}),
+				    Juntar = Table.NestedJoin(Fonte, {"SiglaUF"}, Posicoes, {"SiglaUF"}, "Pos", JoinKind.LeftOuter),
+				    Expandir = Table.ExpandTableColumn(Juntar, "Pos", {"MapaColuna", "MapaLinha"}),
+				    // UF real = tem posição no mapa; a linha de ajuste ND (Aula 10) não tem
+				    ComFlag = Table.AddColumn(Expandir, "EhUF", each [MapaColuna] <> null, type logical),
+				    Tipos = Table.TransformColumnTypes(ComFlag, {{"CodigoUF", Int64.Type}, {"SiglaUF", type text}, {"UF", type text}, {"Regiao", type text}, {"MapaColuna", Int64.Type}, {"MapaLinha", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,306 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f83d8fd273950842e040",
+  "position": {
+    "x": 1280,
+    "y": 120,
+    "z": 7000,
+    "height": 436,
+    "width": 608,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "DataHoraCarga"
+                }
+              },
+              "queryRef": "_ControleCarga.DataHoraCarga",
+              "nativeQueryRef": "DataHoraCarga",
+              "displayName": "Carga"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "UltimoMesKey"
+                }
+              },
+              "queryRef": "_ControleCarga.UltimoMesKey",
+              "nativeQueryRef": "UltimoMesKey",
+              "displayName": "Último mês"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "LinhasFato"
+                }
+              },
+              "queryRef": "_ControleCarga.LinhasFato",
+              "nativeQueryRef": "LinhasFato",
+              "displayName": "Linhas"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "ValoresNovos"
+                }
+              },
+              "queryRef": "_ControleCarga.ValoresNovos",
+              "nativeQueryRef": "ValoresNovos",
+              "displayName": "Novos"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "ValoresRevisados"
+                }
+              },
+              "queryRef": "_ControleCarga.ValoresRevisados",
+              "nativeQueryRef": "ValoresRevisados",
+              "displayName": "Revisados"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "ValoresRemovidos"
+                }
+              },
+              "queryRef": "_ControleCarga.ValoresRemovidos",
+              "nativeQueryRef": "ValoresRemovidos",
+              "displayName": "Removidos"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_ControleCarga"
+                    }
+                  },
+                  "Property": "Alertas"
+                }
+              },
+              "queryRef": "_ControleCarga.Alertas",
+              "nativeQueryRef": "Alertas",
+              "displayName": "Alertas"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_ControleCarga"
+                  }
+                },
+                "Property": "DataHoraCarga"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Histórico de cargas do pipeline'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Uma linha por execução de main.py que gravou a silver'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "07180f8f92ea462434ec",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "DataHoraCarga"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "9ed89e2093d4ced4fdf0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "UltimoMesKey"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "83115f5c1210362da2d4",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "LinhasFato"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ae1a715e174ddef60c9f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "ValoresNovos"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "2e1d2c3daf270c2dd204",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "ValoresRevisados"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "2bb24c878ca99e088619",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "ValoresRemovidos"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ac546b120c9f2242aeec",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_ControleCarga"
+              }
+            },
+            "Property": "Alertas"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

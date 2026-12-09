@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 389,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 766.29511228511592,
+            "y": 305.08061460505382
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "d4df1fd0-e020-534e-9641-b8261a911024",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1039.2951122851159,
+            "y": 296.08061460505382
+          },
+          "nodeIndex": "_ControleCarga",
+          "nodeLineageTag": "41f8df47-9f52-54f3-b21e-e3e0edcecc13",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1322.2951122851159,
+            "y": 24.080614605053825
+          },
+          "nodeIndex": "dAnomalia",
+          "nodeLineageTag": "d786be76-139c-5439-bfb8-dc816cf8cc54",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 465.29511228511592,
+            "y": 368.16122921010776
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "50f5d9ca-65a4-57f7-bd16-36f4b55d2100",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1015.2951122851159,
+            "y": 0
+          },
+          "nodeIndex": "dLacuna",
+          "nodeLineageTag": "8d28f6b8-e5f6-5274-b414-03c3aca6e0f2",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 461.72474754610562,
+            "y": -50
+          },
+          "nodeIndex": "dTributo",
+          "nodeLineageTag": "28a7de78-a1a5-5257-8e75-3b8a2b669bb8",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -24.62286922109638
+          },
+          "nodeIndex": "dUF",
+          "nodeLineageTag": "0e74bf46-636f-56e4-92c9-5725295a313f",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 98.638476138776412,
+            "y": 374.90479620337231
+          },
+          "nodeIndex": "fArrecadacao",
+          "nodeLineageTag": "53ba0909-6e32-5fb6-a168-a43fb3f0ab8d",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ArrecadacaoFederal"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fd858984-28d5-48f2-9d3f-b3a78a78664a"
+  }
+}

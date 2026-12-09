@@ -1,0 +1,93 @@
+/// Dimensão: os 42 tributos do arquivo da Receita, agrupados em grupos (séries contínuas) e bases de incidência, mais o tributo 99 'Ajuste de reconciliação'.
+table dTributo
+	lineageTag: 28a7de78-a1a5-5257-8e75-3b8a2b669bb8
+
+	/// Chave do tributo.
+	column CodigoTributo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 25de1e23-0103-53ec-ad33-264998fc281f
+		summarizeBy: none
+		sourceColumn: CodigoTributo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nome de exibição do tributo (coluna original do CSV).
+	column Tributo
+		dataType: string
+		lineageTag: e0acfe3a-8f8b-5325-aea4-79441b7befc4
+		summarizeBy: none
+		sourceColumn: Tributo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Grupo que une colunas sucessivas no tempo (ex.: COFINS + COFINS Demais/Financeiras).
+	column Grupo
+		dataType: string
+		lineageTag: 1ff1ff67-4324-53ee-8b18-1604393712c2
+		summarizeBy: none
+		sourceColumn: Grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Base de incidência: Renda e Lucro, Produção e Consumo, Folha de Pagamento etc.
+	column BaseIncidencia
+		dataType: string
+		lineageTag: 6a160d22-5aef-5d0d-9d18-7efce4fdea5b
+		summarizeBy: none
+		sourceColumn: BaseIncidencia
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Verdadeiro para receitas administradas pela Receita Federal.
+	column AdministradaRFB
+		dataType: boolean
+		lineageTag: 5d15be11-9522-515d-adea-bf9d3a0abbdc
+		summarizeBy: none
+		sourceColumn: AdministradaRFB
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primeiro mês com valor (AAAAMMDD).
+	column PrimeiroMesKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 045a843b-f033-5996-a22e-09533c4b5722
+		summarizeBy: none
+		sourceColumn: PrimeiroMesKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Último mês com valor (AAAAMMDD).
+	column UltimoMesKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3d57ecd-068d-56cc-947a-20894f14c3e1
+		summarizeBy: none
+		sourceColumn: UltimoMesKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nome exato da coluna no CSV da Receita.
+	column ColunaOrigem
+		dataType: string
+		lineageTag: b0fda7d2-8f38-5878-8681-43ff04852001
+		summarizeBy: none
+		sourceColumn: ColunaOrigem
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dTributo = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dTributo.parquet"]))),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"CodigoTributo", Int64.Type}, {"Tributo", type text}, {"Grupo", type text}, {"BaseIncidencia", type text}, {"AdministradaRFB", type logical}, {"PrimeiroMesKey", Int64.Type}, {"UltimoMesKey", Int64.Type}, {"ColunaOrigem", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

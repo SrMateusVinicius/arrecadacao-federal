@@ -1,0 +1,124 @@
+/// Histórico de execuções do pipeline Python (uma linha por carga). Desconectada.
+table _ControleCarga
+	lineageTag: 41f8df47-9f52-54f3-b21e-e3e0edcecc13
+
+	/// Data e hora da carga.
+	column DataHoraCarga
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 4a5c5271-4eae-5e49-a655-9dfc32467ea8
+		summarizeBy: none
+		sourceColumn: DataHoraCarga
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Arquivo bruto (bronze) usado na carga.
+	column ArquivoBronze
+		dataType: string
+		lineageTag: 91a5ebaa-b75f-50cf-a00d-2e4ec2e0c0b8
+		summarizeBy: none
+		sourceColumn: ArquivoBronze
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Impressão digital do arquivo bruto.
+	column Sha256
+		dataType: string
+		isHidden
+		lineageTag: 3a5f0528-4d6b-55e9-8cd2-24d2d22fef35
+		summarizeBy: none
+		sourceColumn: Sha256
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primeiro mês da carga.
+	column PrimeiroMesKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 935ebf41-bf50-5561-80e2-89005d61bb02
+		summarizeBy: none
+		sourceColumn: PrimeiroMesKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Último mês da carga.
+	column UltimoMesKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 0533fa07-7e53-5068-a946-af1e11d36e58
+		summarizeBy: none
+		sourceColumn: UltimoMesKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Linhas gravadas na fArrecadacao.
+	column LinhasFato
+		dataType: int64
+		formatString: #,0
+		lineageTag: 49b8457d-c61d-58fd-96ed-d63f57683b0a
+		summarizeBy: none
+		sourceColumn: LinhasFato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Soma de todos os valores, em R$ bi.
+	column TotalGeralBi
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 46d2452e-62ea-57bf-9e5d-0ae16adedadc
+		summarizeBy: none
+		sourceColumn: TotalGeralBi
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Valores que não existiam na carga anterior.
+	column ValoresNovos
+		dataType: int64
+		formatString: #,0
+		lineageTag: fe395781-9d87-59f0-bfbe-6b7d892a5562
+		summarizeBy: none
+		sourceColumn: ValoresNovos
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Valores que sumiram da fonte.
+	column ValoresRemovidos
+		dataType: int64
+		formatString: #,0
+		lineageTag: 12aae501-06f3-5b6c-9224-caea4a453645
+		summarizeBy: none
+		sourceColumn: ValoresRemovidos
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Valores que mudaram desde a carga anterior.
+	column ValoresRevisados
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2719f37b-c626-5dd3-be2b-a99cc8108733
+		summarizeBy: none
+		sourceColumn: ValoresRevisados
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Alertas da validação.
+	column Alertas
+		dataType: int64
+		formatString: 0
+		lineageTag: ab6fdda7-c967-5a8b-80c2-ee8ff6d4addd
+		summarizeBy: none
+		sourceColumn: Alertas
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _ControleCarga = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "_controle_carga.parquet"]))),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"DataHoraCarga", type datetime}, {"ArquivoBronze", type text}, {"Sha256", type text}, {"PrimeiroMesKey", Int64.Type}, {"UltimoMesKey", Int64.Type}, {"LinhasFato", Int64.Type}, {"TotalGeralBi", type number}, {"ValoresNovos", Int64.Type}, {"ValoresRemovidos", Int64.Type}, {"ValoresRevisados", Int64.Type}, {"Alertas", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

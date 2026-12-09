@@ -1,0 +1,317 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "802a8cdb060ec5f15253",
+  "position": {
+    "x": 1112,
+    "y": 688,
+    "z": 13000,
+    "height": 360,
+    "width": 776,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dUF"
+                    }
+                  },
+                  "Property": "Regiao"
+                }
+              },
+              "queryRef": "dUF.Regiao",
+              "nativeQueryRef": "Regiao",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dUF"
+                    }
+                  },
+                  "Property": "UF"
+                }
+              },
+              "queryRef": "dUF.UF",
+              "nativeQueryRef": "UF",
+              "active": false
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Arrecadação Ano Ref (R$ bi)"
+                }
+              },
+              "queryRef": "_Medidas.Arrecadação Ano Ref (R$ bi)",
+              "nativeQueryRef": "Arrecadação Ano Ref (R$ bi)",
+              "displayName": "R$ bi"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Variação % Ano Ref"
+                }
+              },
+              "queryRef": "_Medidas.Variação % Ano Ref",
+              "nativeQueryRef": "Variação % Ano Ref",
+              "displayName": "Variação"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% Participação UF Ano Ref"
+                }
+              },
+              "queryRef": "_Medidas.% Participação UF Ano Ref",
+              "nativeQueryRef": "% Participação UF Ano Ref",
+              "displayName": "% do Brasil"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ranking UF Ano Ref"
+                }
+              },
+              "queryRef": "_Medidas.Ranking UF Ano Ref",
+              "nativeQueryRef": "Ranking UF Ano Ref",
+              "displayName": "Posição"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Medidas"
+                  }
+                },
+                "Property": "Arrecadação Ano Ref (R$ bi)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "dUF.Regiao"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dUF"
+                    }
+                  },
+                  "Property": "Regiao"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "dUF.UF"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Regiões e UFs'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ano de referência · use + para abrir as UFs'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "99d1d9c0efac165fa434",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dUF"
+              }
+            },
+            "Property": "Regiao"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "507708a192789a28c834",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dUF"
+              }
+            },
+            "Property": "UF"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "4a9cb926b0b115f79dbe",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Arrecadação Ano Ref (R$ bi)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "4a286316f121d7afe0cc",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Variação % Ano Ref"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "4c4737b5cb4bc656c8ec",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "% Participação UF Ano Ref"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a92401a08ccac0c4120e",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Ranking UF Ano Ref"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

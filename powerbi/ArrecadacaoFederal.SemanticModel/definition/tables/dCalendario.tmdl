@@ -1,0 +1,136 @@
+/// Calendário mensal contínuo, do primeiro ao último mês da fArrecadacao (gerado no Power Query, nomes de mês fixos em português).
+table dCalendario
+	lineageTag: 50f5d9ca-65a4-57f7-bd16-36f4b55d2100
+
+	/// Primeiro dia do mês.
+	column Data
+		dataType: dateTime
+		formatString: mmm/yyyy
+		lineageTag: 008376ac-3dde-566e-aec7-d94b5fdd83ca
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// AAAAMMDD do primeiro dia do mês.
+	column DataKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3318d45-29ee-5dda-b1ed-6448b02bbb92
+		summarizeBy: none
+		sourceColumn: DataKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Ano.
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 9911e473-e67a-5218-adf3-b82e50d35763
+		summarizeBy: none
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Número do mês (1-12).
+	column MesNum
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c892a24e-790e-531e-88a6-141978623d08
+		summarizeBy: none
+		sourceColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nome do mês.
+	column MesNome
+		dataType: string
+		lineageTag: c8b0218d-b9bd-57f5-ad35-0879577d0726
+		summarizeBy: none
+		sourceColumn: MesNome
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Mês abreviado (jan, fev...).
+	column MesAbrev
+		dataType: string
+		lineageTag: 71b85e21-f8d8-5c84-b749-b35f245e59df
+		summarizeBy: none
+		sourceColumn: MesAbrev
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Rótulo mês/ano (jan/26).
+	column AnoMes
+		dataType: string
+		lineageTag: 4dded5da-fb14-5228-83a7-f598e66d78dc
+		summarizeBy: none
+		sourceColumn: AnoMes
+		sortByColumn: MesSequencial
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Trimestre (T1-T4).
+	column Trimestre
+		dataType: string
+		lineageTag: 97996b7d-cf1a-5515-840c-7b4ee5ac7e3e
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Ano x 12 + mês: facilita janelas móveis e comparações.
+	column MesSequencial
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9d67a3fe-88bf-5b8e-a535-86b1be837373
+		summarizeBy: none
+		sourceColumn: MesSequencial
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Verdadeiro no último mês com dados.
+	column EhUltimoMes
+		dataType: boolean
+		isHidden
+		lineageTag: be97e3a9-35b6-5890-b71e-c86ee0bc845f
+		summarizeBy: none
+		sourceColumn: EhUltimoMes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = m
+		mode: import
+		source =
+				let
+				    Fato = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "fArrecadacao.parquet"]))),
+				    ChaveMin = List.Min(Fato[DataKey]),
+				    ChaveMax = List.Max(Fato[DataKey]),
+				    Inicio = #date(Number.IntegerDivide(ChaveMin, 10000), Number.Mod(Number.IntegerDivide(ChaveMin, 100), 100), 1),
+				    Fim = #date(Number.IntegerDivide(ChaveMax, 10000), Number.Mod(Number.IntegerDivide(ChaveMax, 100), 100), 1),
+				    Meses = List.Generate(() => Inicio, each _ <= Fim, each Date.AddMonths(_, 1)),
+				    Base = Table.FromList(Meses, Splitter.SplitByNothing(), {"Data"}),
+				    NomesMes = {"Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"},
+				    AbrevMes = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
+				    C1 = Table.AddColumn(Base, "DataKey", each Date.Year([Data]) * 10000 + Date.Month([Data]) * 100 + 1, Int64.Type),
+				    C2 = Table.AddColumn(C1, "Ano", each Date.Year([Data]), Int64.Type),
+				    C3 = Table.AddColumn(C2, "MesNum", each Date.Month([Data]), Int64.Type),
+				    C4 = Table.AddColumn(C3, "MesNome", each NomesMes{[MesNum] - 1}, type text),
+				    C5 = Table.AddColumn(C4, "MesAbrev", each AbrevMes{[MesNum] - 1}, type text),
+				    C6 = Table.AddColumn(C5, "AnoMes", each AbrevMes{[MesNum] - 1} & "/" & Text.End(Text.From([Ano]), 2), type text),
+				    C7 = Table.AddColumn(C6, "Trimestre", each "T" & Text.From(Date.QuarterOfYear([Data])), type text),
+				    C8 = Table.AddColumn(C7, "MesSequencial", each [Ano] * 12 + [MesNum], Int64.Type),
+				    C9 = Table.AddColumn(C8, "EhUltimoMes", each [Data] = Fim, type logical),
+				    Tipos = Table.TransformColumnTypes(C9, {{"Data", type date}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

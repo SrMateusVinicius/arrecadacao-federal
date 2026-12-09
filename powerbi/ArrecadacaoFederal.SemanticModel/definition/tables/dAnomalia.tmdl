@@ -1,0 +1,62 @@
+/// Anomalias conhecidas da fonte (o dado existe, mas está distorcido). Desconectada: usada pelas medidas de aviso.
+table dAnomalia
+	lineageTag: d786be76-139c-5439-bfb8-dc816cf8cc54
+
+	/// Código da anomalia (config.py).
+	column Codigo
+		dataType: string
+		lineageTag: 0273ad8a-4032-5fd6-ad38-9b11909be523
+		summarizeBy: none
+		sourceColumn: Codigo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primeiro mês afetado (AAAAMMDD).
+	column InicioKey
+		dataType: int64
+		formatString: 0
+		lineageTag: bc3aafbc-3433-5d23-86fa-64a2915dfd47
+		summarizeBy: none
+		sourceColumn: InicioKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Último mês afetado (AAAAMMDD).
+	column FimKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 7135760d-ba46-56e3-bf1b-dc40439152d4
+		summarizeBy: none
+		sourceColumn: FimKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// O que a anomalia distorce (ex.: Distribuição por UF).
+	column Afeta
+		dataType: string
+		lineageTag: 4d4ab5b9-90b2-53e3-a0e4-91b75681f754
+		summarizeBy: none
+		sourceColumn: Afeta
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Explicação da anomalia.
+	column Motivo
+		dataType: string
+		lineageTag: 5a6af910-d8f5-56d8-9c8d-26dbf81b2bed
+		summarizeBy: none
+		sourceColumn: Motivo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dAnomalia = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dAnomalia.parquet"]))),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"Codigo", type text}, {"InicioKey", Int64.Type}, {"FimKey", Int64.Type}, {"Afeta", type text}, {"Motivo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

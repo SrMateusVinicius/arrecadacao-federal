@@ -1,0 +1,1087 @@
+/// Tabela de medidas (todas as medidas do relatório, organizadas em pastas).
+table _Medidas
+	lineageTag: d4df1fd0-e020-534e-9641-b8261a911024
+
+	/// Soma dos valores arrecadados (R$, nominal) no contexto do filtro.
+	measure Arrecadação = SUM ( fArrecadacao[Valor] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: f6542072-334c-57d2-ac6d-fb9f5c82b1ff
+
+	/// Arrecadação em bilhões de reais, para eixos e rótulos.
+	measure 'Arrecadação (R$ bi)' = DIVIDE ( [Arrecadação], 1E9 )
+		formatString: #,0.0
+		displayFolder: 01 Base
+		lineageTag: 17902a72-c077-5dff-81a4-f58fdd6136d2
+
+	/// Arrecadação dos tributos administrados pela Receita Federal (dTributo[AdministradaRFB] = verdadeiro).
+	measure 'Arrecadação Administrada RFB' = CALCULATE ( [Arrecadação], dTributo[AdministradaRFB] = TRUE () )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 45c74e7d-bf3a-5a17-b564-36f919a7ff52
+
+	/// Receitas recolhidas por DARF/GPS mas administradas por outros órgãos.
+	measure 'Arrecadação Outros Órgãos' = CALCULATE ( [Arrecadação], dTributo[AdministradaRFB] = FALSE () )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 9bb6b41b-9a90-54c1-9696-6bfcdaa239a8
+
+	/// Participação das receitas administradas pela RFB no total.
+	measure '% Administrada RFB' = DIVIDE ( [Arrecadação Administrada RFB], [Arrecadação] )
+		formatString: 0.0%
+		displayFolder: 01 Base
+		lineageTag: 91a5ac53-350e-58e6-916f-40d51cc21c15
+
+	/// Quantidade de meses com algum valor no contexto.
+	measure 'Meses com Dados' = DISTINCTCOUNT ( fArrecadacao[DataKey] )
+		formatString: 0
+		displayFolder: 01 Base
+		lineageTag: 24a158e2-25f8-5486-802b-a5042e341f57
+
+	/// Arrecadação média por mês com dados.
+	measure 'Média Mensal' = DIVIDE ( [Arrecadação], [Meses com Dados] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 84f48673-2474-5a02-95dd-9e271bf2bbaf
+
+	/// Último mês publicado pela Receita (ignora todos os filtros).
+	measure 'Último Mês Disponível (Key)' = CALCULATE ( MAX ( fArrecadacao[DataKey] ), REMOVEFILTERS () )
+		formatString: 0
+		displayFolder: 02 Período
+		lineageTag: eb8832fe-c799-5a0f-8428-252b173eced3
+
+	/// Primeiro mês com dados no filtro de período (ignora UF e tributo).
+	measure 'Primeiro Mês no Contexto (Key)' = CALCULATE ( MIN ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+		formatString: 0
+		displayFolder: 02 Período
+		lineageTag: 1b38b60e-7edf-50f7-83c6-fc48b483c250
+
+	/// Último mês com dados no filtro de período (ignora UF e tributo).
+	measure 'Último Mês no Contexto (Key)' = CALCULATE ( MAX ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+		formatString: 0
+		displayFolder: 02 Período
+		lineageTag: d02d2038-d71d-5606-84b3-9b7071e24e49
+
+	/// Ano do último mês com dados no filtro de período. Os KPIs, rankings e matrizes mostram esse ano comparado ao mesmo período do ano anterior.
+	measure 'Ano de Referência' =
+			VAR _k = [Último Mês no Contexto (Key)]
+			RETURN
+			    IF ( NOT ISBLANK ( _k ), INT ( _k / 10000 ) )
+		formatString: 0
+		displayFolder: 02 Período
+		lineageTag: a0b2ad11-3a6a-572e-9a4f-4e05b90532b4
+
+	/// Ex.: 2026 (jan–out). Mostra os meses quando o ano está incompleto.
+	measure 'Texto Ano de Referência' =
+			VAR _ano = [Ano de Referência]
+			VAR _k1 = CALCULATE ( MIN ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _k2 = CALCULATE ( MAX ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _n = MOD ( INT ( _k2 / 100 ), 100 ) - MOD ( INT ( _k1 / 100 ), 100 ) + 1
+			RETURN
+			    IF (
+			        ISBLANK ( _ano ), BLANK (),
+			        IF ( _n = 12, FORMAT ( _ano, "0" ), FORMAT ( _ano, "0" ) & " (" & FORMAT ( DATE ( INT ( _k1 / 10000 ), MOD ( INT ( _k1 / 100 ), 100 ), 1 ), "mmm", "pt-BR" ) & "–" & FORMAT ( DATE ( INT ( _k2 / 10000 ), MOD ( INT ( _k2 / 100 ), 100 ), 1 ), "mmm", "pt-BR" ) & ")" )
+			    )
+		displayFolder: 02 Período
+		lineageTag: ba875c73-4da3-59a5-893c-62d56c37e8d8
+
+	/// Período do ano anterior usado na comparação. Ex.: jan–out/2025.
+	measure 'Texto Período Comparado' =
+			VAR _ano = [Ano de Referência]
+			VAR _k1 = CALCULATE ( MIN ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _k2 = CALCULATE ( MAX ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _n = MOD ( INT ( _k2 / 100 ), 100 ) - MOD ( INT ( _k1 / 100 ), 100 ) + 1
+			RETURN
+			    IF (
+			        ISBLANK ( _ano ), BLANK (),
+			        IF ( _n = 12, FORMAT ( _ano - 1, "0" ), FORMAT ( DATE ( INT ( _k1 / 10000 ), MOD ( INT ( _k1 / 100 ), 100 ), 1 ), "mmm", "pt-BR" ) & "–" & FORMAT ( DATE ( INT ( _k2 / 10000 ), MOD ( INT ( _k2 / 100 ), 100 ), 1 ), "mmm", "pt-BR" ) & "/" & FORMAT ( _ano - 1, "0" ) )
+			    )
+		displayFolder: 02 Período
+		lineageTag: 5891e824-5d8c-5979-8cdc-29c08c695acf
+
+	/// Ex.: jan/2000 a out/2026.
+	measure 'Texto Período no Contexto' =
+			VAR _k1 = [Primeiro Mês no Contexto (Key)]
+			VAR _k2 = [Último Mês no Contexto (Key)]
+			RETURN
+			    IF ( ISBLANK ( _k1 ), "sem dados", FORMAT ( DATE ( INT ( _k1 / 10000 ), MOD ( INT ( _k1 / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) & " a " & FORMAT ( DATE ( INT ( _k2 / 10000 ), MOD ( INT ( _k2 / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) )
+		displayFolder: 02 Período
+		lineageTag: cc41e76e-f28c-548b-b2ea-836ff27de109
+
+	/// Último mês publicado. Ex.: Dados até out/2026.
+	measure 'Texto Dados Até' =
+			VAR _k = [Último Mês Disponível (Key)]
+			RETURN
+			    "Dados até " & FORMAT ( DATE ( INT ( _k / 10000 ), MOD ( INT ( _k / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" )
+		displayFolder: 02 Período
+		lineageTag: 5cd14fdb-98fa-5e33-8313-797ba448b736
+
+	/// Data e hora da última execução do pipeline (tabela _ControleCarga).
+	measure 'Texto Última Carga' =
+			VAR _d = CALCULATE ( MAX ( _ControleCarga[DataHoraCarga] ), REMOVEFILTERS () )
+			RETURN
+			    IF ( ISBLANK ( _d ), "carga não registrada", "Atualizado em " & FORMAT ( _d, "dd/mm/yyyy hh:nn", "pt-BR" ) )
+		displayFolder: 02 Período
+		lineageTag: 7c4c9ff1-85e1-5a68-8d83-072e054c08e3
+
+	/// Arrecadação nos MESMOS meses do ano anterior. Meses ainda não publicados não entram na comparação (ex.: 2026 jan–out x 2025 jan–out).
+	measure 'Arrecadação Ano Anterior' =
+			VAR _Ult = [Último Mês Disponível (Key)]
+			VAR _UltSeq = INT ( _Ult / 10000 ) * 12 + MOD ( INT ( _Ult / 100 ), 100 )
+			VAR _MesesAtuais =
+			    FILTER ( VALUES ( dCalendario[MesSequencial] ), dCalendario[MesSequencial] <= _UltSeq )
+			VAR _MesesAnteriores =
+			    SELECTCOLUMNS ( _MesesAtuais, "MesSequencial", dCalendario[MesSequencial] - 12 )
+			RETURN
+			    IF (
+			        COUNTROWS ( _MesesAtuais ) > 0,
+			        CALCULATE ( [Arrecadação], REMOVEFILTERS ( dCalendario ), TREATAS ( _MesesAnteriores, dCalendario[MesSequencial] ) )
+			    )
+		formatString: #,0
+		displayFolder: 03 Comparativos
+		lineageTag: 161a9cab-dae3-5738-b9eb-b6a0f0ad51ef
+
+	/// Arrecadação do ano anterior em R$ bi.
+	measure 'Arrecadação Ano Anterior (R$ bi)' = DIVIDE ( [Arrecadação Ano Anterior], 1E9 )
+		formatString: #,0.0
+		displayFolder: 03 Comparativos
+		lineageTag: 78528f11-0d2d-545a-9e9e-1cc67ef603bf
+
+	/// Diferença em R$ contra os mesmos meses do ano anterior.
+	measure 'Variação vs Ano Anterior' =
+			VAR _b = [Arrecadação Ano Anterior]
+			RETURN
+			    IF ( NOT ISBLANK ( _b ), [Arrecadação] - _b )
+		formatString: #,0
+		displayFolder: 03 Comparativos
+		lineageTag: bac3bceb-b6c0-565c-aaed-6c6958026db9
+
+	/// Variação percentual nominal contra os mesmos meses do ano anterior.
+	measure 'Variação % vs Ano Anterior' =
+			VAR _a = [Arrecadação]
+			VAR _b = [Arrecadação Ano Anterior]
+			RETURN
+			    IF ( NOT ISBLANK ( _b ) && _b <> 0, DIVIDE ( _a - _b, ABS ( _b ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparativos
+		lineageTag: 1cd0ba11-1e5e-58ed-be0d-e278bc6d3646
+
+	/// Soma móvel dos 12 meses encerrados no último mês do contexto.
+	measure 'Arrecadação 12 Meses' =
+			VAR _k = [Último Mês no Contexto (Key)]
+			VAR _fim = INT ( _k / 10000 ) * 12 + MOD ( INT ( _k / 100 ), 100 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _k ),
+			        CALCULATE ( [Arrecadação], REMOVEFILTERS ( dCalendario ), dCalendario[MesSequencial] > _fim - 12, dCalendario[MesSequencial] <= _fim )
+			    )
+		formatString: #,0
+		displayFolder: 03 Comparativos
+		lineageTag: 71657b37-c7d5-59a9-ba31-6b1c09f81ddb
+
+	/// Os 12 meses imediatamente anteriores à janela de [Arrecadação 12 Meses].
+	measure 'Arrecadação 12 Meses Anteriores' =
+			VAR _k = [Último Mês no Contexto (Key)]
+			VAR _fim = INT ( _k / 10000 ) * 12 + MOD ( INT ( _k / 100 ), 100 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _k ),
+			        CALCULATE ( [Arrecadação], REMOVEFILTERS ( dCalendario ), dCalendario[MesSequencial] > _fim - 24, dCalendario[MesSequencial] <= _fim - 12 )
+			    )
+		formatString: #,0
+		displayFolder: 03 Comparativos
+		lineageTag: 7a61cc34-3739-508e-89b6-d343eae231b4
+
+	/// Últimos 12 meses contra os 12 anteriores.
+	measure 'Variação % 12 Meses' =
+			VAR _a = [Arrecadação 12 Meses]
+			VAR _b = [Arrecadação 12 Meses Anteriores]
+			RETURN
+			    IF ( NOT ISBLANK ( _b ) && _b <> 0, DIVIDE ( _a - _b, ABS ( _b ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparativos
+		lineageTag: 2c99c133-0df0-5f7c-a717-d5b25b865963
+
+	/// Média mensal dos 12 meses encerrados no mês do eixo. Fica em branco enquanto a janela não tem 12 meses com dados.
+	measure 'Média Móvel 12M (R$ bi)' =
+			VAR _k = MAX ( dCalendario[DataKey] )
+			VAR _fim = INT ( _k / 10000 ) * 12 + MOD ( INT ( _k / 100 ), 100 )
+			VAR _n =
+			    CALCULATE ( DISTINCTCOUNT ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ),
+			        dCalendario[MesSequencial] > _fim - 12, dCalendario[MesSequencial] <= _fim )
+			VAR _soma =
+			    CALCULATE ( [Arrecadação], REMOVEFILTERS ( dCalendario ),
+			        dCalendario[MesSequencial] > _fim - 12, dCalendario[MesSequencial] <= _fim )
+			RETURN
+			    IF ( _k <= [Último Mês Disponível (Key)] && _n = 12, DIVIDE ( _soma, 12 * 1E9 ) )
+		formatString: #,0.0
+		displayFolder: 03 Comparativos
+		lineageTag: 69653934-9701-504c-a30b-6085ea7bebf2
+
+	/// Arrecadação no ano de referência.
+	measure 'Arrecadação Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [Arrecadação], dCalendario[Ano] = _ano )
+		formatString: #,0
+		displayFolder: 04 Ano de Referência
+		lineageTag: 7b22ad4a-7251-5706-ae6d-5623dc566721
+
+	/// Arrecadação no ano de referência, em R$ bi.
+	measure 'Arrecadação Ano Ref (R$ bi)' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [Arrecadação (R$ bi)], dCalendario[Ano] = _ano )
+		formatString: #,0.0
+		displayFolder: 04 Ano de Referência
+		lineageTag: 5acec8dc-9c58-588f-8aca-3c8169e0c8ba
+
+	/// Mesmos meses do ano anterior ao de referência, em R$ bi.
+	measure 'Arrecadação Ano Anterior Ref (R$ bi)' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [Arrecadação Ano Anterior (R$ bi)], dCalendario[Ano] = _ano )
+		formatString: #,0.0
+		displayFolder: 04 Ano de Referência
+		lineageTag: f01ec47a-cba3-5a8a-8dcf-feba14da549e
+
+	/// Variação do ano de referência contra os mesmos meses do ano anterior.
+	measure 'Variação % Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Ano de Referência
+		lineageTag: 19699aac-b5e0-56e4-bb99-da2f5d1b8e72
+
+	/// Média mensal no ano de referência.
+	measure 'Média Mensal Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [Média Mensal], dCalendario[Ano] = _ano )
+		formatString: #,0
+		displayFolder: 04 Ano de Referência
+		lineageTag: 1c0372d5-0703-541a-8477-a62ea6bbb21c
+
+	/// Participação da RFB no ano de referência.
+	measure '% Administrada RFB Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [% Administrada RFB], dCalendario[Ano] = _ano )
+		formatString: 0.0%
+		displayFolder: 04 Ano de Referência
+		lineageTag: b8827247-7913-5475-9b55-24fa75ae64b6
+
+	/// Participação no total do Brasil (remove filtros de UF/Região).
+	measure '% Participação UF' = DIVIDE ( [Arrecadação], CALCULATE ( [Arrecadação], REMOVEFILTERS ( dUF ) ) )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: e8385898-9f2a-5336-ae35-a401aae3ff95
+
+	/// Participação no total de todos os tributos (remove filtros de tributo).
+	measure '% Participação Tributo' = DIVIDE ( [Arrecadação], CALCULATE ( [Arrecadação], REMOVEFILTERS ( dTributo ) ) )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: ec065950-9421-5088-b522-f3c73bcd28b4
+
+	/// Participação da UF/Região no Brasil, no ano de referência.
+	measure '% Participação UF Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [% Participação UF], dCalendario[Ano] = _ano )
+		formatString: 0.0%
+		displayFolder: 04 Ano de Referência
+		lineageTag: 517979db-462b-53e8-b21f-421d7bcb9e1a
+
+	/// Participação do tributo/grupo/base no total, no ano de referência.
+	measure '% Participação Tributo Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [% Participação Tributo], dCalendario[Ano] = _ano )
+		formatString: 0.0%
+		displayFolder: 04 Ano de Referência
+		lineageTag: 3dc8e8fe-d9bf-5192-bb28-683ecae5d6d5
+
+	/// Posição da UF no Brasil pela arrecadação do ano de referência (1 = maior). A linha de ajuste 'Não distribuído' não entra no ranking.
+	measure 'Ranking UF Ano Ref' =
+			IF (
+			    ( ISINSCOPE ( dUF[SiglaUF] ) || ISINSCOPE ( dUF[UF] ) ) && SELECTEDVALUE ( dUF[EhUF] ) = TRUE (),
+			    RANKX ( FILTER ( ALL ( dUF ), dUF[EhUF] = TRUE () ), [Arrecadação Ano Ref], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 04 Ano de Referência
+		lineageTag: 754e16dd-0eeb-56b9-814c-f467f7bf4fd1
+
+	/// Arrecadação do ano de referência só para as 10 maiores UFs (as demais ficam em branco e saem do gráfico).
+	measure 'Arrecadação Ano Ref Top 10 UF (R$ bi)' =
+			VAR _r = [Ranking UF Ano Ref]
+			RETURN
+			    IF ( NOT ISBLANK ( _r ) && _r <= 10, [Arrecadação Ano Ref (R$ bi)] )
+		formatString: #,0.0
+		displayFolder: 04 Ano de Referência
+		lineageTag: cb4dbee9-d08a-5a1b-9e6e-13c501ca5ac0
+
+	/// Variação do ano de referência só para grupos com pelo menos 1% do total (evita percentuais enormes de grupos residuais).
+	measure 'Variação % Ano Ref (grupos >= 1%)' = IF ( [% Participação Tributo Ano Ref] >= 0.01, [Variação % Ano Ref] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Ano de Referência
+		lineageTag: 32d266ca-f160-5fbb-b32f-9bc76a5f4b44
+
+	/// Item de dUF[UF] com a maior arrecadação no ano de referência (entre os itens do filtro).
+	measure 'UF Líder' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( CALCULATETABLE ( VALUES ( dUF[UF] ), dUF[EhUF] = TRUE () ), "@v", CALCULATE ( [Arrecadação], dCalendario[Ano] = _ano ) ), [@v], DESC )
+			RETURN
+			    MAXX ( _t, dUF[UF] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: a1efffa9-2ae3-55fe-bfcb-6e775997d5cd
+
+	/// Item de dUF[Regiao] com a maior arrecadação no ano de referência (entre os itens do filtro).
+	measure 'Região Líder' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( CALCULATETABLE ( VALUES ( dUF[Regiao] ), dUF[EhUF] = TRUE () ), "@v", CALCULATE ( [Arrecadação], dCalendario[Ano] = _ano ) ), [@v], DESC )
+			RETURN
+			    MAXX ( _t, dUF[Regiao] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 2d41067a-5b4f-5650-85fe-ed044a1008bf
+
+	/// Item de dTributo[Grupo] com a maior arrecadação no ano de referência (entre os itens do filtro).
+	measure 'Grupo Líder' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( VALUES ( dTributo[Grupo] ), "@v", CALCULATE ( [Arrecadação], dCalendario[Ano] = _ano ) ), [@v], DESC )
+			RETURN
+			    MAXX ( _t, dTributo[Grupo] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: dadaa790-ea99-5db4-bcde-1b7f13a13bfd
+
+	/// Item de dTributo[BaseIncidencia] com a maior arrecadação no ano de referência (entre os itens do filtro).
+	measure 'Base Líder' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( VALUES ( dTributo[BaseIncidencia] ), "@v", CALCULATE ( [Arrecadação], dCalendario[Ano] = _ano ) ), [@v], DESC )
+			RETURN
+			    MAXX ( _t, dTributo[BaseIncidencia] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 9c227ea6-6e26-570d-8c1c-08ee26d5f8f0
+
+	/// Participação da UF líder no Brasil, no ano de referência.
+	measure 'UF Líder %' =
+			VAR _uf = [UF Líder]
+			RETURN
+			    CALCULATE ( [% Participação UF Ano Ref], dUF[UF] = _uf )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 29ca21ee-7d8a-523c-91b3-dd73410cd1fa
+
+	/// Participação da região líder no Brasil, no ano de referência.
+	measure 'Região Líder %' =
+			VAR _r = [Região Líder]
+			RETURN
+			    CALCULATE ( [% Participação UF Ano Ref], dUF[Regiao] = _r )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 43c4c78f-e38c-5405-8cab-6438efcf56d9
+
+	/// Participação do maior grupo de tributos no ano de referência.
+	measure 'Grupo Líder %' =
+			VAR _g = [Grupo Líder]
+			RETURN
+			    CALCULATE ( [% Participação Tributo Ano Ref], dTributo[Grupo] = _g )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: d57e7628-08ed-5358-8311-f9ec7f90262f
+
+	/// Participação da maior base de incidência no ano de referência.
+	measure 'Base Líder %' =
+			VAR _b = [Base Líder]
+			RETURN
+			    CALCULATE ( [% Participação Tributo Ano Ref], dTributo[BaseIncidencia] = _b )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: fd2671af-35cb-5153-bdae-4c293c931da0
+
+	/// Quanto as 3 maiores UFs somam do total do Brasil no ano de referência.
+	measure 'Concentração 3 Maiores UFs' =
+			VAR _ano = [Ano de Referência]
+			VAR _tab =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( dUF[SiglaUF] ), REMOVEFILTERS ( dUF ), dUF[EhUF] = TRUE () ),
+			        "@v",
+			            VAR _s = dUF[SiglaUF]
+			            RETURN
+			                CALCULATE ( [Arrecadação], REMOVEFILTERS ( dUF ), dUF[SiglaUF] = _s, dCalendario[Ano] = _ano )
+			    )
+			VAR _total = CALCULATE ( [Arrecadação], REMOVEFILTERS ( dUF ), dCalendario[Ano] = _ano )
+			RETURN
+			    DIVIDE ( SUMX ( TOPN ( 3, _tab, [@v], DESC ), [@v] ), _total )
+		formatString: 0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: d0b86585-cd68-5613-88cc-1b53a8ba6c98
+
+	/// Nome do item de dTributo[Grupo] com maior variação no ano de referência, entre itens com pelo menos 1.0% do total.
+	measure 'Grupo Maior Alta' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( dTributo[Grupo] ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação Tributo], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.01
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], DESC ), dTributo[Grupo] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 66a1f83c-c3ce-51ed-9a6b-3607053b8c03
+
+	/// Variação do item de dTributo[Grupo] com maior variação no ano de referência, entre itens com pelo menos 1.0% do total.
+	measure 'Grupo Maior Alta %' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( dTributo[Grupo] ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação Tributo], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.01
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], DESC ), [@v] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 836b319e-87e1-5501-bb8e-e5a524bd03e9
+
+	/// Nome do item de dTributo[Grupo] com menor variação no ano de referência, entre itens com pelo menos 1.0% do total.
+	measure 'Grupo Menor Variação' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( dTributo[Grupo] ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação Tributo], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.01
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], ASC ), dTributo[Grupo] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 16f22e07-48c4-5be1-93cb-7486d8a3b909
+
+	/// Variação do item de dTributo[Grupo] com menor variação no ano de referência, entre itens com pelo menos 1.0% do total.
+	measure 'Grupo Menor Variação %' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( dTributo[Grupo] ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação Tributo], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.01
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], ASC ), [@v] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 960dbc19-22d9-5ca2-80da-a37cfbc5b042
+
+	/// Nome do item de dUF[UF] com maior variação no ano de referência, entre itens com pelo menos 0.5% do total.
+	measure 'UF Maior Alta' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( dUF[UF] ), dUF[EhUF] = TRUE () ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação UF], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.005
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], DESC ), dUF[UF] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 6b787c35-55ef-57f2-a810-1476c75e383e
+
+	/// Variação do item de dUF[UF] com maior variação no ano de referência, entre itens com pelo menos 0.5% do total.
+	measure 'UF Maior Alta %' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( dUF[UF] ), dUF[EhUF] = TRUE () ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação UF], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.005
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], DESC ), [@v] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: ffc42057-c734-5334-8ab6-1b109273e433
+
+	/// Nome do item de dUF[UF] com menor variação no ano de referência, entre itens com pelo menos 0.5% do total.
+	measure 'UF Menor Variação' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( dUF[UF] ), dUF[EhUF] = TRUE () ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação UF], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.005
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], ASC ), dUF[UF] )
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 34c8060a-7f41-502d-a493-c4af6b6bde9c
+
+	/// Variação do item de dUF[UF] com menor variação no ano de referência, entre itens com pelo menos 0.5% do total.
+	measure 'UF Menor Variação %' =
+			VAR _ano = [Ano de Referência]
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( dUF[UF] ), dUF[EhUF] = TRUE () ),
+			            "@v", CALCULATE ( [Variação % vs Ano Anterior], dCalendario[Ano] = _ano ),
+			            "@p", CALCULATE ( [% Participação UF], dCalendario[Ano] = _ano )
+			        ),
+			        NOT ISBLANK ( [@v] ) && [@p] >= 0.005
+			    )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@v], ASC ), [@v] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Participação e Destaques
+		lineageTag: 33001321-f8a6-539a-88bf-2df252cc51e6
+
+	/// 1 quando o mês do eixo está numa lacuna conhecida da fonte (dLacuna) e o grupo afetado está no filtro; 0 caso contrário.
+	measure 'Lacuna no Mês' =
+			VAR _k = MAX ( dCalendario[DataKey] )
+			VAR _grupos = VALUES ( dTributo[Grupo] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dCalendario[DataKey] ),
+			        IF ( COUNTROWS ( FILTER ( dLacuna, dLacuna[InicioKey] <= _k && dLacuna[FimKey] >= _k && dLacuna[Grupo] IN _grupos ) ) > 0, 1, 0 )
+			    )
+		formatString: 0
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: 6266d7a2-74b6-56f0-ae03-26c4bca0d812
+
+	/// Altura da faixa cinza que marca as lacunas no gráfico mensal (= maior valor mensal da seleção).
+	measure 'Faixa Lacuna (R$ bi)' =
+			IF (
+			    [Lacuna no Mês] = 1,
+			    CALCULATE ( MAXX ( VALUES ( dCalendario[DataKey] ), [Arrecadação (R$ bi)] ), ALLSELECTED ( dCalendario ) )
+			)
+		formatString: #,0.0
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: 03033a78-c26a-5420-8b98-99d986517bf5
+
+	/// Arrecadação do mês dividida pela média mensal do mesmo ano (1,00 = mês médio). Só para anos com 12 meses.
+	measure 'Índice Sazonal' =
+			VAR _ano = MAX ( dCalendario[Ano] )
+			VAR _mesesAno =
+			    CALCULATE ( DISTINCTCOUNT ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano )
+			VAR _media =
+			    DIVIDE ( CALCULATE ( [Arrecadação], REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano ), 12 )
+			RETURN
+			    IF ( HASONEVALUE ( dCalendario[MesNum] ) && HASONEVALUE ( dCalendario[Ano] ) && _mesesAno = 12, DIVIDE ( [Arrecadação], _media ) )
+		formatString: 0.00
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: dbbc7693-219c-56fe-b732-e9913d017514
+
+	/// Média do índice sazonal do mês entre os anos completos do filtro.
+	measure 'Índice Sazonal Médio' = AVERAGEX ( VALUES ( dCalendario[Ano] ), [Índice Sazonal] )
+		formatString: 0.00
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: 745d6d7a-969e-5281-b3da-2c1ffdd9a198
+
+	/// Mês do ano com o maior índice sazonal médio.
+	measure 'Mês Mais Forte' =
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( ALL ( dCalendario[MesNum], dCalendario[MesNome] ), "@i", [Índice Sazonal Médio] ), [@i], DESC )
+			RETURN
+			    MAXX ( _t, dCalendario[MesNome] )
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: a3adf465-d1cb-51bf-be20-fc4cd10f4747
+
+	/// Índice sazonal médio do mês mais forte.
+	measure 'Mês Mais Forte Índice' =
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( ALL ( dCalendario[MesNum], dCalendario[MesNome] ), "@i", [Índice Sazonal Médio] ), [@i], DESC )
+			RETURN
+			    MAXX ( _t, [@i] )
+		formatString: 0.00
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: cc7bd711-70cc-56d2-b5fc-5249922d2931
+
+	/// Maior arrecadação mensal no contexto.
+	measure 'Recorde Mensal' =
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( VALUES ( dCalendario[DataKey] ), "@v", [Arrecadação] ), [@v], DESC )
+			RETURN
+			    MAXX ( _t, [@v] )
+		formatString: #,0
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: 69f1a55c-a20b-5840-ab61-26ecf99c247b
+
+	/// Mês do recorde (AAAAMMDD).
+	measure 'Recorde Mensal (Key)' =
+			VAR _t =
+			    TOPN ( 1, ADDCOLUMNS ( VALUES ( dCalendario[DataKey] ), "@v", [Arrecadação] ), [@v], DESC )
+			RETURN
+			    MAXX ( _t, dCalendario[DataKey] )
+		formatString: 0
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: 9773886a-77e8-56a0-be2c-801b86726dbd
+
+	/// Taxa composta de crescimento nominal entre o primeiro e o último ano completo sem lacuna (a partir do ano seguinte à última lacuna).
+	measure 'Crescimento Médio Anual' =
+			VAR _inicio = INT ( MAXX ( ALL ( dLacuna ), dLacuna[FimKey] ) / 10000 ) + 1
+			VAR _anos =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( dCalendario[Ano] ), "@m", CALCULATE ( DISTINCTCOUNT ( fArrecadacao[DataKey] ) ), "@v", [Arrecadação] ),
+			        [@m] = 12 && dCalendario[Ano] >= _inicio
+			    )
+			VAR _a0 = MINX ( _anos, dCalendario[Ano] )
+			VAR _a1 = MAXX ( _anos, dCalendario[Ano] )
+			VAR _v0 = MAXX ( FILTER ( _anos, dCalendario[Ano] = _a0 ), [@v] )
+			VAR _v1 = MAXX ( FILTER ( _anos, dCalendario[Ano] = _a1 ), [@v] )
+			RETURN
+			    IF ( _a1 > _a0 && _v0 > 0, POWER ( DIVIDE ( _v1, _v0 ), 1 / ( _a1 - _a0 ) ) - 1 )
+		formatString: 0.0%
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: e3b69063-94b8-5794-9f11-5517a606c48b
+
+	/// Anos usados no crescimento médio. Ex.: 2013–2025.
+	measure 'Texto Crescimento Médio Período' =
+			VAR _inicio = INT ( MAXX ( ALL ( dLacuna ), dLacuna[FimKey] ) / 10000 ) + 1
+			VAR _anos =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( dCalendario[Ano] ), "@m", CALCULATE ( DISTINCTCOUNT ( fArrecadacao[DataKey] ) ), "@v", [Arrecadação] ),
+			        [@m] = 12 && dCalendario[Ano] >= _inicio
+			    )
+			VAR _a0 = MINX ( _anos, dCalendario[Ano] )
+			VAR _a1 = MAXX ( _anos, dCalendario[Ano] )
+			RETURN
+			    IF ( _a1 > _a0, FORMAT ( _a0, "0" ) & "–" & FORMAT ( _a1, "0" ) )
+		displayFolder: 06 Série e Sazonalidade
+		lineageTag: c5b8c9db-7104-570f-96c4-286a09b5dadc
+
+	/// Quantidade de valores negativos (ajustes e reclassificações da fonte).
+	measure 'Valores Negativos' = CALCULATE ( COUNTROWS ( fArrecadacao ), fArrecadacao[Valor] < 0 ) + 0
+		formatString: #,0
+		displayFolder: 07 Qualidade
+		lineageTag: 4dcf14d8-ce17-5b77-86d3-b7abe1793d00
+
+	/// Soma dos valores negativos.
+	measure 'Soma dos Negativos' = CALCULATE ( [Arrecadação], fArrecadacao[Valor] < 0 )
+		formatString: #,0
+		displayFolder: 07 Qualidade
+		lineageTag: f8695f2c-c57b-5867-88e8-68ccec50c6da
+
+	/// Valores negativos de R$ 100 mi ou mais (mesmo limite do pipeline).
+	measure 'Ajustes Negativos Relevantes' = CALCULATE ( COUNTROWS ( fArrecadacao ), fArrecadacao[Valor] <= -1E8 ) + 0
+		formatString: #,0
+		displayFolder: 07 Qualidade
+		lineageTag: 153c5cfa-e822-5bcd-b3b6-aedcf0c223c0
+
+	/// Linhas da fArrecadacao no contexto.
+	measure 'Linhas no Fato' = COUNTROWS ( fArrecadacao ) + 0
+		formatString: #,0
+		displayFolder: 07 Qualidade
+		lineageTag: 279d784f-ec3c-5f1d-9aa0-df932810178d
+
+	/// Valores revisados pela Receita detectados na última carga do pipeline.
+	measure 'Revisões na Última Carga' =
+			VAR _d = CALCULATE ( MAX ( _ControleCarga[DataHoraCarga] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE ( MAX ( _ControleCarga[ValoresRevisados] ), REMOVEFILTERS (), _ControleCarga[DataHoraCarga] = _d )
+		formatString: #,0
+		displayFolder: 07 Qualidade
+		lineageTag: 1c0a9050-e70b-581d-9ae4-a9403be31fca
+
+	/// Verde para alta, vermelho para queda, cinza sem comparação.
+	measure 'Cor Variação' =
+			VAR _v = [Variação % Ano Ref]
+			RETURN
+			    IF ( ISBLANK ( _v ), "#9FB4C7", IF ( _v >= 0, "#2E8B57", "#C0392B" ) )
+		displayFolder: 08 Cores
+		lineageTag: d45e428b-77ee-5801-9724-3ad079fdbc96
+
+	/// Primeiro mês com dados do ano de referência (AAAAMMDD).
+	measure 'Ano Ref Primeiro Mês (Key)' =
+			VAR _ano = [Ano de Referência]
+			VAR _k1 = CALCULATE ( MIN ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _k2 = CALCULATE ( MAX ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _n = MOD ( INT ( _k2 / 100 ), 100 ) - MOD ( INT ( _k1 / 100 ), 100 ) + 1
+			RETURN
+			    _k1
+		formatString: 0
+		displayFolder: 02 Período
+		lineageTag: 88b577cb-6230-5cc3-bab9-3458c5b1f217
+
+	/// Último mês com dados do ano de referência (AAAAMMDD).
+	measure 'Ano Ref Último Mês (Key)' =
+			VAR _ano = [Ano de Referência]
+			VAR _k1 = CALCULATE ( MIN ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _k2 = CALCULATE ( MAX ( fArrecadacao[DataKey] ), REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _ano, REMOVEFILTERS ( dUF ), REMOVEFILTERS ( dTributo ) )
+			VAR _n = MOD ( INT ( _k2 / 100 ), 100 ) - MOD ( INT ( _k1 / 100 ), 100 ) + 1
+			RETURN
+			    _k2
+		formatString: 0
+		displayFolder: 02 Período
+		lineageTag: 31374057-65ef-5aed-8aa7-6e02aec1c693
+
+	/// Quantas anomalias conhecidas da fonte (dAnomalia) tocam o ano de referência.
+	measure 'Anomalias no Ano Ref' =
+			VAR _k1 = [Ano Ref Primeiro Mês (Key)]
+			VAR _k2 = [Ano Ref Último Mês (Key)]
+			VAR _t = FILTER ( dAnomalia, dAnomalia[InicioKey] <= _k2 && dAnomalia[FimKey] >= _k1 )
+			RETURN
+			    COUNTROWS ( _t ) + 0
+		formatString: 0
+		displayFolder: 09 Anomalias e Ajustes
+		lineageTag: 38c400ea-78e7-5d13-be6e-c0e85888bd99
+
+	/// 1 quando uma anomalia que distorce a distribuição por UF toca o ano de referência.
+	measure 'Anomalia de UF no Ano Ref' =
+			VAR _k1 = [Ano Ref Primeiro Mês (Key)]
+			VAR _k2 = [Ano Ref Último Mês (Key)]
+			VAR _t = FILTER ( dAnomalia, dAnomalia[InicioKey] <= _k2 && dAnomalia[FimKey] >= _k1 )
+			RETURN
+			    IF ( COUNTROWS ( FILTER ( _t, dAnomalia[Afeta] = "Distribuição por UF" ) ) > 0, 1, 0 )
+		formatString: 0
+		displayFolder: 09 Anomalias e Ajustes
+		lineageTag: 36d4c7e0-9ed6-5401-b6dd-218fca1ed1dd
+
+	/// Ajuste de reconciliação (linha 'Não distribuído por UF') no ano de referência.
+	measure 'Arrecadação Não Distribuída Ano Ref' =
+			VAR _ano = [Ano de Referência]
+			RETURN
+			    CALCULATE ( [Arrecadação], REMOVEFILTERS ( dUF ), dUF[EhUF] = FALSE (), dCalendario[Ano] = _ano )
+		formatString: #,0
+		displayFolder: 09 Anomalias e Ajustes
+		lineageTag: 23649f23-85d4-5822-871c-87d7eb0d11b1
+
+	/// Soma de todos os ajustes de reconciliação da silver (diferença entre os totais oficiais e o arquivo por UF).
+	measure 'Ajuste de Reconciliação Total' = CALCULATE ( [Arrecadação], REMOVEFILTERS (), dUF[EhUF] = FALSE () )
+		formatString: #,0
+		displayFolder: 09 Anomalias e Ajustes
+		lineageTag: 2d4483d0-d0e9-5517-b8c3-cd3a41fccdc0
+
+	/// Linha sob o título das páginas analíticas: ano de referência, período comparado, dados até e última carga.
+	measure 'HTML Subtítulo Ano Ref' =
+			VAR _ref = [Texto Ano de Referência]
+			VAR _n = [Anomalias no Ano Ref]
+			RETURN
+			    "<div style='font-family:Segoe UI,sans-serif;font-size:14px;color:#5B6B7D;white-space:nowrap;padding-top:4px'>"
+			        & IF (
+			            ISBLANK ( _ref ),
+			            "Sem dados no filtro selecionado",
+			            "Ano de referência: <b style='color:#0E2F4F'>" & _ref & "</b> x " & [Texto Período Comparado]
+			        )
+			        & " · " & [Texto Dados Até] & " · carga de " & FORMAT ( CALCULATE ( MAX ( _ControleCarga[DataHoraCarga] ), REMOVEFILTERS () ), "dd/mm/yyyy", "pt-BR" )
+			        & IF ( _n > 0, " · <b style='color:#B9770E'>⚠ " & _n & IF ( _n = 1, " aviso", " avisos" ) & " da fonte</b>", "" ) & "</div>"
+		displayFolder: 08 HTML
+		lineageTag: 2c57ad71-e728-56ec-bfc2-957999b1b927
+
+	/// Linha sob o título da página Série histórica.
+	measure 'HTML Subtítulo Série' =
+			"<div style='font-family:Segoe UI,sans-serif;font-size:14px;color:#5B6B7D;white-space:nowrap;padding-top:4px'>Período: <b style='color:#0E2F4F'>"
+			    & [Texto Período no Contexto] & "</b> · valores nominais · " & [Texto Dados Até] & " · " & [Texto Última Carga] & "</div>"
+		displayFolder: 08 HTML
+		lineageTag: d744da36-0cdc-5f85-86b6-8eea95b132f6
+
+	/// Faixa de 6 KPIs da Visão geral (ano de referência).
+	measure 'HTML KPIs Visão Geral' =
+			VAR _ano = [Ano de Referência]
+			VAR _a = [Arrecadação Ano Ref]
+			VAR _var = [Variação % Ano Ref]
+			VAR _comp = [Texto Período Comparado]
+			VAR _media = [Média Mensal Ano Ref]
+			VAR _r12 = [Arrecadação 12 Meses]
+			VAR _r12v = [Variação % 12 Meses]
+			VAR _rfb = [% Administrada RFB Ano Ref]
+			VAR _uf = [UF Líder]
+			VAR _ufp = [UF Líder %]
+			VAR _g = [Grupo Líder]
+			VAR _gp = [Grupo Líder %]
+			RETURN
+			    IF (
+			        ISBLANK ( _ano ),
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.kb{display:flex;gap:16px;height:100%;font-family:Segoe UI,sans-serif;box-sizing:border-box}.k{flex:1;min-width:0;background:#fff;border-radius:12px;padding:14px 18px;box-sizing:border-box;border-top:4px solid #1F5C99;box-shadow:0 2px 0 #E2E7EE}.k.d{border-top-color:#D99A1E}.k.t{border-top-color:#2A9D8F}.kt{font-size:12px;color:#5B6B7D;text-transform:uppercase;letter-spacing:.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv{font-size:30px;font-weight:700;color:#0E2F4F;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv.m{font-size:19px;line-height:22px;margin-top:8px;white-space:normal;max-height:44px;overflow:hidden}.ks{font-size:13px;color:#5B6B7D;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up{color:#2E8B57;font-weight:700}.dn{color:#C0392B;font-weight:700}.nt{color:#8A97A6}</style>" & "<div class='kb'>" & "<div class='k '><div class='kt'>Arrecadação no ano</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _a ), "–", ABS ( _a ) >= 1E12, "R$ " & FORMAT ( _a / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _a ) >= 1E9, "R$ " & FORMAT ( _a / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _a / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _var ), "<span class='nt'>sem base de comparação</span>", IF ( _var >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _var, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "<div class='k t'><div class='kt'>Média mensal</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _media ), "–", ABS ( _media ) >= 1E12, "R$ " & FORMAT ( _media / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _media ) >= 1E9, "R$ " & FORMAT ( _media / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _media / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & "no ano de referência" & "</div></div>" & "<div class='k '><div class='kt'>Acumulado 12 meses</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _r12 ), "–", ABS ( _r12 ) >= 1E12, "R$ " & FORMAT ( _r12 / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _r12 ) >= 1E9, "R$ " & FORMAT ( _r12 / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _r12 / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _r12v ), "<span class='nt'>sem base de comparação</span>", IF ( _r12v >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _r12v, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs 12 meses anteriores" & "</div></div>" & "<div class='k t'><div class='kt'>Administrada pela RFB</div><div class='kv'>" & IF ( ISBLANK ( _rfb ), "–", FORMAT ( _rfb, "0.0%", "pt-BR" ) ) & "</div><div class='ks'>" & "outros órgãos: " & IF ( ISBLANK ( 1 - _rfb ), "–", FORMAT ( 1 - _rfb, "0.0%", "pt-BR" ) ) & "</div></div>" & "<div class='k d'><div class='kt'>UF líder</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _uf, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _ufp ), "–", FORMAT ( _ufp, "0.0%", "pt-BR" ) ) & " do total do Brasil" & "</div></div>" & "<div class='k d'><div class='kt'>Maior grupo de tributos</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _g, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _gp ), "–", FORMAT ( _gp, "0.0%", "pt-BR" ) ) & " do total" & "</div></div>" & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: 8da3c360-6ddd-5128-86f4-d3ecafb19f4d
+
+	/// Faixa de 6 KPIs da página Tributos (ano de referência).
+	measure 'HTML KPIs Tributos' =
+			VAR _ano = [Ano de Referência]
+			VAR _a = [Arrecadação Ano Ref]
+			VAR _var = [Variação % Ano Ref]
+			VAR _comp = [Texto Período Comparado]
+			VAR _g = [Grupo Líder]
+			VAR _gp = [Grupo Líder %]
+			VAR _b = [Base Líder]
+			VAR _bp = [Base Líder %]
+			VAR _alta = [Grupo Maior Alta]
+			VAR _altav = [Grupo Maior Alta %]
+			VAR _baixa = [Grupo Menor Variação]
+			VAR _baixav = [Grupo Menor Variação %]
+			VAR _rfb = [% Administrada RFB Ano Ref]
+			RETURN
+			    IF (
+			        ISBLANK ( _ano ),
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.kb{display:flex;gap:16px;height:100%;font-family:Segoe UI,sans-serif;box-sizing:border-box}.k{flex:1;min-width:0;background:#fff;border-radius:12px;padding:14px 18px;box-sizing:border-box;border-top:4px solid #1F5C99;box-shadow:0 2px 0 #E2E7EE}.k.d{border-top-color:#D99A1E}.k.t{border-top-color:#2A9D8F}.kt{font-size:12px;color:#5B6B7D;text-transform:uppercase;letter-spacing:.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv{font-size:30px;font-weight:700;color:#0E2F4F;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv.m{font-size:19px;line-height:22px;margin-top:8px;white-space:normal;max-height:44px;overflow:hidden}.ks{font-size:13px;color:#5B6B7D;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up{color:#2E8B57;font-weight:700}.dn{color:#C0392B;font-weight:700}.nt{color:#8A97A6}</style>" & "<div class='kb'>" & "<div class='k '><div class='kt'>Arrecadação no ano</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _a ), "–", ABS ( _a ) >= 1E12, "R$ " & FORMAT ( _a / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _a ) >= 1E9, "R$ " & FORMAT ( _a / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _a / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _var ), "<span class='nt'>sem base de comparação</span>", IF ( _var >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _var, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "<div class='k d'><div class='kt'>Maior grupo</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _g, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _gp ), "–", FORMAT ( _gp, "0.0%", "pt-BR" ) ) & " do total" & "</div></div>" & "<div class='k t'><div class='kt'>Maior base de incidência</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _b, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _bp ), "–", FORMAT ( _bp, "0.0%", "pt-BR" ) ) & " do total" & "</div></div>" & "<div class='k '><div class='kt'>Maior alta (grupos ≥ 1%)</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _alta, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _altav ), "<span class='nt'>sem base de comparação</span>", IF ( _altav >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _altav, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "<div class='k d'><div class='kt'>" & IF ( _baixav < 0, "Maior queda (grupos ≥ 1%)", "Menor alta (grupos ≥ 1%)" ) & "</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _baixa, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _baixav ), "<span class='nt'>sem base de comparação</span>", IF ( _baixav >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _baixav, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "<div class='k t'><div class='kt'>Administrada pela RFB</div><div class='kv'>" & IF ( ISBLANK ( _rfb ), "–", FORMAT ( _rfb, "0.0%", "pt-BR" ) ) & "</div><div class='ks'>" & "outros órgãos: " & IF ( ISBLANK ( 1 - _rfb ), "–", FORMAT ( 1 - _rfb, "0.0%", "pt-BR" ) ) & "</div></div>" & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: d25a8d17-5580-5a51-9e24-5a393fb714ba
+
+	/// Faixa de 6 KPIs da página Estados (ano de referência).
+	measure 'HTML KPIs Estados' =
+			VAR _ano = [Ano de Referência]
+			VAR _a = [Arrecadação Ano Ref]
+			VAR _var = [Variação % Ano Ref]
+			VAR _comp = [Texto Período Comparado]
+			VAR _uf = [UF Líder]
+			VAR _ufp = [UF Líder %]
+			VAR _c3 = [Concentração 3 Maiores UFs]
+			VAR _r = [Região Líder]
+			VAR _rp = [Região Líder %]
+			VAR _alta = [UF Maior Alta]
+			VAR _altav = [UF Maior Alta %]
+			VAR _baixa = [UF Menor Variação]
+			VAR _baixav = [UF Menor Variação %]
+			RETURN
+			    IF (
+			        ISBLANK ( _ano ),
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.kb{display:flex;gap:16px;height:100%;font-family:Segoe UI,sans-serif;box-sizing:border-box}.k{flex:1;min-width:0;background:#fff;border-radius:12px;padding:14px 18px;box-sizing:border-box;border-top:4px solid #1F5C99;box-shadow:0 2px 0 #E2E7EE}.k.d{border-top-color:#D99A1E}.k.t{border-top-color:#2A9D8F}.kt{font-size:12px;color:#5B6B7D;text-transform:uppercase;letter-spacing:.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv{font-size:30px;font-weight:700;color:#0E2F4F;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv.m{font-size:19px;line-height:22px;margin-top:8px;white-space:normal;max-height:44px;overflow:hidden}.ks{font-size:13px;color:#5B6B7D;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up{color:#2E8B57;font-weight:700}.dn{color:#C0392B;font-weight:700}.nt{color:#8A97A6}</style>" & "<div class='kb'>" & "<div class='k '><div class='kt'>Arrecadação no ano</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _a ), "–", ABS ( _a ) >= 1E12, "R$ " & FORMAT ( _a / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _a ) >= 1E9, "R$ " & FORMAT ( _a / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _a / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _var ), "<span class='nt'>sem base de comparação</span>", IF ( _var >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _var, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "<div class='k d'><div class='kt'>UF líder</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _uf, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _ufp ), "–", FORMAT ( _ufp, "0.0%", "pt-BR" ) ) & " do total do Brasil" & "</div></div>" & "<div class='k t'><div class='kt'>3 maiores UFs</div><div class='kv'>" & IF ( ISBLANK ( _c3 ), "–", FORMAT ( _c3, "0.0%", "pt-BR" ) ) & "</div><div class='ks'>" & "do total do Brasil" & "</div></div>" & "<div class='k t'><div class='kt'>Região líder</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _r, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _rp ), "–", FORMAT ( _rp, "0.0%", "pt-BR" ) ) & " do total" & "</div></div>" & "<div class='k '><div class='kt'>Maior alta (UFs ≥ 0,5%)</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _alta, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _altav ), "<span class='nt'>sem base de comparação</span>", IF ( _altav >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _altav, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "<div class='k d'><div class='kt'>" & IF ( _baixav < 0, "Maior queda (UFs ≥ 0,5%)", "Menor alta (UFs ≥ 0,5%)" ) & "</div><div class='kv m'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _baixa, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _baixav ), "<span class='nt'>sem base de comparação</span>", IF ( _baixav >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _baixav, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs " & _comp & "</div></div>" & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: 05c48f39-7de3-5e14-a30d-a1dea54b995e
+
+	/// Faixa de KPIs da Série histórica (todo o período filtrado).
+	measure 'HTML KPIs Série' =
+			VAR _rec = [Recorde Mensal]
+			VAR _reck = [Recorde Mensal (Key)]
+			VAR _r12 = [Arrecadação 12 Meses]
+			VAR _r12v = [Variação % 12 Meses]
+			VAR _cagr = [Crescimento Médio Anual]
+			VAR _cagrp = [Texto Crescimento Médio Período]
+			VAR _mes = [Mês Mais Forte]
+			VAR _mesi = [Mês Mais Forte Índice]
+			VAR _media = [Média Mensal]
+			VAR _n = [Meses com Dados]
+			RETURN
+			    IF (
+			        ISBLANK ( _rec ),
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.kb{display:flex;gap:16px;height:100%;font-family:Segoe UI,sans-serif;box-sizing:border-box}.k{flex:1;min-width:0;background:#fff;border-radius:12px;padding:14px 18px;box-sizing:border-box;border-top:4px solid #1F5C99;box-shadow:0 2px 0 #E2E7EE}.k.d{border-top-color:#D99A1E}.k.t{border-top-color:#2A9D8F}.kt{font-size:12px;color:#5B6B7D;text-transform:uppercase;letter-spacing:.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv{font-size:30px;font-weight:700;color:#0E2F4F;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv.m{font-size:19px;line-height:22px;margin-top:8px;white-space:normal;max-height:44px;overflow:hidden}.ks{font-size:13px;color:#5B6B7D;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up{color:#2E8B57;font-weight:700}.dn{color:#C0392B;font-weight:700}.nt{color:#8A97A6}</style>" & "<div class='kb'>"
+			            & "<div class='k '><div class='kt'>Recorde mensal</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _rec ), "–", ABS ( _rec ) >= 1E12, "R$ " & FORMAT ( _rec / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _rec ) >= 1E9, "R$ " & FORMAT ( _rec / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _rec / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & FORMAT ( DATE ( INT ( _reck / 10000 ), MOD ( INT ( _reck / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			            & "<div class='k '><div class='kt'>Últimos 12 meses</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _r12 ), "–", ABS ( _r12 ) >= 1E12, "R$ " & FORMAT ( _r12 / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _r12 ) >= 1E9, "R$ " & FORMAT ( _r12 / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _r12 / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & IF ( ISBLANK ( _r12v ), "<span class='nt'>sem base de comparação</span>", IF ( _r12v >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _r12v, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " vs 12 meses anteriores" & "</div></div>"
+			            & "<div class='k t'><div class='kt'>Crescimento médio anual</div><div class='kv'>" & IF ( ISBLANK ( _cagr ), "–", FORMAT ( _cagr, "0.0%", "pt-BR" ) ) & "</div><div class='ks'>" & IF ( ISBLANK ( _cagrp ), "sem anos completos suficientes", _cagrp & ", nominal" ) & "</div></div>"
+			            & "<div class='k d'><div class='kt'>Mês mais forte</div><div class='kv m'>" & _mes & "</div><div class='ks'>" & "índice " & FORMAT ( _mesi, "0.00", "pt-BR" ) & " (1,00 = mês médio)" & "</div></div>"
+			            & "<div class='k t'><div class='kt'>Média mensal</div><div class='kv'>" & SWITCH ( TRUE (), ISBLANK ( _media ), "–", ABS ( _media ) >= 1E12, "R$ " & FORMAT ( _media / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _media ) >= 1E9, "R$ " & FORMAT ( _media / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _media / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</div><div class='ks'>" & FORMAT ( _n, "#,0", "pt-BR" ) & " meses com dados" & "</div></div>"
+			            & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: df2ea5ea-469a-55cc-bca6-818f78e3f03a
+
+	/// Mapa do Brasil em mosaico (uma peça por UF), colorido pela participação no total do ano de referência.
+	measure 'HTML Mapa UF' =
+			VAR _ano = [Ano de Referência]
+			VAR _total = CALCULATE ( [Arrecadação], REMOVEFILTERS ( dUF ), dCalendario[Ano] = _ano )
+			VAR _sel = VALUES ( dUF[SiglaUF] )
+			VAR _avisoUF = [Anomalia de UF no Ano Ref]
+			VAR _nd = [Arrecadação Não Distribuída Ano Ref]
+			VAR _pecas =
+			    CONCATENATEX (
+			        FILTER ( ALL ( dUF ), dUF[EhUF] = TRUE () ),
+			        VAR _s = dUF[SiglaUF]
+			        VAR _v = CALCULATE ( [Arrecadação], REMOVEFILTERS ( dUF ), dUF[SiglaUF] = _s, dCalendario[Ano] = _ano )
+			        VAR _p = DIVIDE ( _v, _total )
+			        VAR _bg = SWITCH ( TRUE (), _p >= 0.2, "#0E2F4F", _p >= 0.05, "#1F5C99", _p >= 0.02, "#4F86C0", _p >= 0.01, "#8DB3DB", _p >= 0.005, "#C3D7EC", "#E6EEF7" )
+			        VAR _fg = IF ( _p >= 0.02, "#FFFFFF", "#0E2F4F" )
+			        VAR _op = IF ( _s IN _sel, "1", "0.28" )
+			        RETURN
+			            "<div class='t' style='left:" & FORMAT ( 24 + dUF[MapaColuna] * 86, "0" ) & "px;top:" & FORMAT ( 70 + dUF[MapaLinha] * 82, "0" )
+			                & "px;background:" & _bg & ";color:" & _fg & ";opacity:" & _op & "' title='" & dUF[UF] & "'><b>" & _s & "</b><span>"
+			                & FORMAT ( _v / 1E9, "#,0.0", "pt-BR" ) & " bi</span><i>" & FORMAT ( _p, "0.0%", "pt-BR" ) & "</i></div>",
+			        ""
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _ano ),
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.mp{position:relative;width:100%;height:100%;font-family:Segoe UI,sans-serif;color:#1B2733}.mp .h{position:absolute;left:24px;top:10px;font-size:17px;font-weight:600;color:#0E2F4F}.mp .sh{position:absolute;left:24px;top:36px;font-size:12px;color:#5B6B7D}.t{position:absolute;width:80px;height:76px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}.t b{font-size:19px;line-height:20px}.t span{font-size:11px;margin-top:3px}.t i{font-style:normal;font-size:11px;opacity:.85}.lg{position:absolute;left:648px;top:84px;font-size:12px;color:#5B6B7D}.lg div{display:flex;align-items:center;margin-bottom:8px}.lg s{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:8px}.nt2{position:absolute;left:648px;top:360px;width:120px;font-size:11px;color:#8A97A6}.mp .av{position:absolute;left:648px;top:420px;width:100px;background:#FFF6E3;border-left:4px solid #D99A1E;border-radius:6px;padding:8px;font-size:11px;line-height:1.35;color:#1B2733}.ndv{position:absolute;left:24px;bottom:14px;font-size:12px;color:#5B6B7D}.ndv b{color:#0E2F4F}</style>" & "<div class='mp'><div class='h'>Arrecadação por UF · " & [Texto Ano de Referência]
+			            & "</div><div class='sh'>Valores em R$ bi e participação no total do Brasil</div>" & _pecas & "<div class='lg'><div style='font-weight:600;color:#0E2F4F'>Participação</div><div><s style='background:#0E2F4F'></s>20% ou mais</div><div><s style='background:#1F5C99'></s>5% a 20%</div><div><s style='background:#4F86C0'></s>2% a 5%</div><div><s style='background:#8DB3DB'></s>1% a 2%</div><div><s style='background:#C3D7EC'></s>0,5% a 1%</div><div><s style='background:#E6EEF7;border:1px solid #D5DEE8'></s>menos de 0,5%</div></div><div class='nt2'>UFs fora do filtro aparecem esmaecidas.</div>"
+			            & IF ( _avisoUF = 1, "<div class='av'>⚠ <b>Distribuição por UF distorcida neste ano.</b> A Receita atribuiu ao DF recolhimentos de outras UFs entre fev/2025 e jan/2026: o DF aparece maior e as demais UFs menores. O total do Brasil não muda.</div>", "" )
+			            & IF ( NOT ISBLANK ( _nd ), "<div class='ndv'>+ Não distribuído por UF (ajuste de reconciliação): <b>" & FORMAT ( _nd / 1E9, "#,0.0", "pt-BR" ) & " bi</b></div>", "" )
+			            & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: ef3d3c45-b8eb-5ebb-bdbf-a42553a1defa
+
+	/// Mapa de calor mês x ano do índice sazonal (arrecadação do mês / média mensal do ano).
+	measure 'HTML Mapa de Calor' =
+			VAR _anos = CALCULATETABLE ( VALUES ( dCalendario[Ano] ), fArrecadacao )
+			VAR _cab =
+			    "<tr><th style='width:30px'></th>"
+			        & CONCATENATEX ( _anos, "<th>" & RIGHT ( FORMAT ( dCalendario[Ano], "0" ), 2 ) & "</th>", "", dCalendario[Ano], ASC )
+			        & "</tr>"
+			VAR _linhas =
+			    CONCATENATEX (
+			        GENERATESERIES ( 1, 12, 1 ),
+			        VAR _m = [Value]
+			        RETURN
+			            "<tr><td class='mn'>" & FORMAT ( DATE ( 2000, _m, 1 ), "mmm", "pt-BR" ) & "</td>"
+			                & CONCATENATEX (
+			                    _anos,
+			                    VAR _a = dCalendario[Ano]
+			                    VAR _i = CALCULATE ( [Índice Sazonal], REMOVEFILTERS ( dCalendario ), dCalendario[Ano] = _a, dCalendario[MesNum] = _m )
+			                    VAR _bg = SWITCH ( TRUE (), ISBLANK ( _i ), "#F7F8FA", _i < 0.9, "#2F6DB5", _i < 0.97, "#9EC0E3", _i <= 1.03, "#F2F4F7", _i <= 1.1, "#F3CF85", "#D99A1E" )
+			                    VAR _fg = IF ( NOT ISBLANK ( _i ) && ( _i < 0.9 || _i > 1.1 ), "#FFFFFF", "#1B2733" )
+			                    RETURN
+			                        "<td style='background:" & _bg & ";color:" & _fg & "' title='" & FORMAT ( DATE ( _a, _m, 1 ), "mmm/yyyy", "pt-BR" ) & "'>"
+			                            & IF ( ISBLANK ( _i ), "", FORMAT ( _i, "0.00", "pt-BR" ) ) & "</td>",
+			                    "",
+			                    dCalendario[Ano], ASC
+			                )
+			                & "</tr>",
+			        "",
+			        [Value], ASC
+			    )
+			RETURN
+			    IF (
+			        COUNTROWS ( _anos ) = 0,
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.hm{font-family:Segoe UI,sans-serif;color:#1B2733;padding:6px 14px}.hm .h{font-size:16px;font-weight:600;color:#0E2F4F}.hm .sh{font-size:12px;color:#5B6B7D;margin:2px 0 8px}.hm table{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed}.hm th{font-size:10px;color:#5B6B7D;font-weight:600}.hm td{font-size:10px;text-align:center;height:19px;border-radius:3px}.hm td.mn{text-align:left;color:#5B6B7D;font-weight:600;width:30px}.hm .lg{font-size:11px;color:#5B6B7D;margin-top:8px}.hm .lg s{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -2px 10px}</style>" & "<div class='hm'><div class='h'>Sazonalidade mês a mês</div>"
+			            & "<div class='sh'>Índice = arrecadação do mês ÷ média mensal do ano (1,00 = mês médio). Colunas: anos.</div><table>"
+			            & _cab & _linhas & "</table>" & "<div class='lg'>Índice:<s style='background:#2F6DB5'></s>abaixo de 0,90<s style='background:#9EC0E3'></s>0,90 a 0,97<s style='background:#F2F4F7;border:1px solid #DDE3EA'></s>0,97 a 1,03<s style='background:#F3CF85'></s>1,03 a 1,10<s style='background:#D99A1E'></s>acima de 1,10 · em branco: ano incompleto</div>" & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: 0a244896-3e30-556c-82de-7b4536204c53
+
+	/// Resumo em texto do ano de referência, com aviso quando o período toca uma lacuna da fonte.
+	measure 'HTML Leitura Automática' =
+			VAR _ref = [Texto Ano de Referência]
+			VAR _comp = [Texto Período Comparado]
+			VAR _a = [Arrecadação Ano Ref]
+			VAR _var = [Variação % Ano Ref]
+			VAR _uf = [UF Líder]
+			VAR _ufp = [UF Líder %]
+			VAR _c3 = [Concentração 3 Maiores UFs]
+			VAR _g = [Grupo Líder]
+			VAR _gp = [Grupo Líder %]
+			VAR _alta = [Grupo Maior Alta]
+			VAR _altav = [Grupo Maior Alta %]
+			VAR _b = [Base Líder]
+			VAR _bp = [Base Líder %]
+			VAR _k1 = [Primeiro Mês no Contexto (Key)]
+			VAR _k2 = [Último Mês no Contexto (Key)]
+			VAR _r1 = [Ano Ref Primeiro Mês (Key)]
+			VAR _r2 = [Ano Ref Último Mês (Key)]
+			VAR _grupos = VALUES ( dTributo[Grupo] )
+			VAR _lac = COUNTROWS ( FILTER ( dLacuna, dLacuna[InicioKey] <= _k2 && dLacuna[FimKey] >= _k1 && dLacuna[Grupo] IN _grupos ) )
+			RETURN
+			    IF (
+			        ISBLANK ( _ref ),
+			        "<div style='font-family:Segoe UI;color:#5B6B7D;padding:20px'>Sem dados no filtro selecionado.</div>",
+			        "<style>.lt{font-family:Segoe UI,sans-serif;color:#1B2733;padding:8px 16px;font-size:14px;line-height:1.5}.lt .h{font-size:16px;font-weight:600;color:#0E2F4F;margin-bottom:8px}.lt ul{margin:0;padding-left:18px}.lt li{margin-bottom:8px}.lt b{color:#0E2F4F}.up{color:#2E8B57;font-weight:700}.dn{color:#C0392B;font-weight:700}.nt{color:#8A97A6}.lt .av{background:#FFF6E3;border-left:4px solid #D99A1E;padding:8px 10px;border-radius:6px;font-size:13px;margin-top:6px}</style>" & "<div class='lt'><div class='h'>Leitura do ano de referência</div><ul>"
+			            & "<li>Em <b>" & _ref & "</b>, a arrecadação federal somou <b>" & SWITCH ( TRUE (), ISBLANK ( _a ), "–", ABS ( _a ) >= 1E12, "R$ " & FORMAT ( _a / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _a ) >= 1E9, "R$ " & FORMAT ( _a / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _a / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</b>, " & IF ( ISBLANK ( _var ), "<span class='nt'>sem base de comparação</span>", IF ( _var >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _var, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & " em relação a " & _comp & ".</li>"
+			            & "<li><b>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _uf, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</b> respondeu por <b>" & IF ( ISBLANK ( _ufp ), "–", FORMAT ( _ufp, "0.0%", "pt-BR" ) ) & "</b> do total; as 3 maiores UFs concentram <b>" & IF ( ISBLANK ( _c3 ), "–", FORMAT ( _c3, "0.0%", "pt-BR" ) ) & "</b>.</li>"
+			            & "<li><b>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _g, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</b> foi o maior grupo (" & IF ( ISBLANK ( _gp ), "–", FORMAT ( _gp, "0.0%", "pt-BR" ) ) & ")"
+			            & IF ( ISBLANK ( _alta ), ".", "; a maior alta entre os grupos relevantes foi de <b>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _alta, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</b> (" & IF ( ISBLANK ( _altav ), "<span class='nt'>sem base de comparação</span>", IF ( _altav >= 0, "<span class='up'>▲ ", "<span class='dn'>▼ " ) & FORMAT ( _altav, "+0.0%;-0.0%;0.0%", "pt-BR" ) & "</span>" ) & ")." ) & "</li>"
+			            & "<li>Por base de incidência, <b>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _b, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</b> lidera, com " & IF ( ISBLANK ( _bp ), "–", FORMAT ( _bp, "0.0%", "pt-BR" ) ) & ".</li></ul>"
+			            & IF ( _lac > 0, "<div class='av'>⚠ O período filtrado inclui meses sem receita previdenciária no arquivo da Receita. Comparações com anos posteriores ficam distorcidas.</div>", "" )
+			            & CONCATENATEX (
+			                FILTER ( dAnomalia, dAnomalia[InicioKey] <= _r2 && dAnomalia[FimKey] >= _r1 ),
+			                "<div class='av'>⚠ <b>" & dAnomalia[Afeta] & "</b>: " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( dAnomalia[Motivo], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>",
+			                ""
+			            )
+			            & "</div>"
+			    )
+		displayFolder: 08 HTML
+		lineageTag: 390c043f-4b21-5a8f-89d3-75bb7d5e6def
+
+	/// Texto da página Sobre os dados, com os números da carga atual.
+	measure 'HTML Sobre os Dados' =
+			VAR _linhas = CALCULATE ( [Linhas no Fato], REMOVEFILTERS () )
+			VAR _k1 = CALCULATE ( MIN ( fArrecadacao[DataKey] ), REMOVEFILTERS () )
+			VAR _k2 = [Último Mês Disponível (Key)]
+			VAR _neg = CALCULATE ( [Valores Negativos], REMOVEFILTERS () )
+			VAR _rel = CALCULATE ( [Ajustes Negativos Relevantes], REMOVEFILTERS () )
+			VAR _rev = [Revisões na Última Carga]
+			RETURN
+			    "<style>.sb{font-family:Segoe UI,sans-serif;color:#1B2733;padding:14px 26px;font-size:14px;line-height:1.55}.sb h2{font-size:17px;color:#0E2F4F;margin:16px 0 6px;font-weight:600}.sb h2:first-child{margin-top:4px}.sb ul{margin:0;padding-left:20px}.sb li{margin-bottom:5px}.sb code{background:#EEF1F5;border-radius:4px;padding:1px 5px;font-size:13px}.sb .nm{display:flex;gap:12px;margin-top:6px}.sb .nm div{flex:1;background:#F4F7FB;border-radius:10px;padding:10px 14px}.sb .nm b{display:block;font-size:22px;color:#0E2F4F}.sb .nm span{font-size:12px;color:#5B6B7D}</style><div class='sb'><h2>De onde vêm os dados</h2><ul><li>Arquivo público <b>Arrecadação por Estado</b> da Receita Federal (dados abertos), com valores mensais por UF desde janeiro de 2000.</li><li>Valores <b>nominais em reais</b> (sem correção pela inflação), como publicados pela Receita.</li><li>Toda segunda-feira um <b>GitHub Actions</b> roda o pipeline Python: baixa o CSV, valida e grava as tabelas tratadas em Parquet (silver) no repositório público, de onde este relatório lê.</li></ul><h2>O que o tratamento corrige</h2><ul><li><b>Cinco formatos de número</b> no mesmo arquivo. Em 2001 e 2002 a vírgula é separador de milhar e os zeros finais foram cortados na origem (154,75 = R$ 154.750).</li><li><b>Colunas que se sucedem no tempo</b> (ex.: COFINS vira COFINS Financeiras + Demais em 2004) são unidas no mesmo <b>grupo</b>, para as séries não quebrarem.</li><li>Receitas <b>administradas por outros órgãos</b> ficam separadas das administradas pela RFB.</li><li>Cada carga é validada: chave única, 27 UFs em todos os meses, nenhum mês faltando e totais de 2024 e 2025 dentro de 2% dos números oficiais.</li></ul><h2>Limites conhecidos</h2><ul><li><b>Receita previdenciária</b> não aparece no arquivo antes de ago/2005 nem de nov/2005 a dez/2012. Por isso a série dá um salto em 2013; o gráfico mensal marca esses meses em cinza.</li><li><b>Valores negativos</b> são ajustes e reclassificações da própria Receita (concentrados em Outras Receitas Administradas, no DF). Foram mantidos para não distorcer os totais.</li><li><b>Fev/2025 a jan/2026:</b> recolhimentos de grandes contribuintes (previdência, IRRF, Cofins, IRPJ, CSLL) foram atribuídos ao DF em vez da UF de origem. O total do Brasil não muda, mas o DF aparece maior e as outras UFs menores. As páginas avisam quando o ano de referência toca esse período.</li><li><b>Dez/2025:</b> o arquivo por UF tem R$ 31 bi a menos que o total oficial (falta a previdência sobre o 13º salário). A diferença entra como <b>ajuste de reconciliação</b>, na linha <b>Não distribuído por UF</b>, sem alterar o valor de nenhuma UF.</li></ul><h2>Números desta carga</h2>"
+			        & "<div class='nm'><div><b>" & FORMAT ( _linhas, "#,0", "pt-BR" ) & "</b><span>valores mês × UF × tributo</span></div>"
+			        & "<div><b>" & FORMAT ( DATE ( INT ( _k1 / 10000 ), MOD ( INT ( _k1 / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) & " a " & FORMAT ( DATE ( INT ( _k2 / 10000 ), MOD ( INT ( _k2 / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) & "</b><span>período publicado</span></div>"
+			        & "<div><b>" & FORMAT ( _neg, "#,0", "pt-BR" ) & "</b><span>valores negativos (" & FORMAT ( _rel, "0", "pt-BR" ) & " ≤ −R$ 100 mi)</span></div>"
+			        & "<div><b>" & FORMAT ( _rev, "#,0", "pt-BR" ) & "</b><span>revisões na última carga</span></div></div>"
+			        & "<h2>Como atualizar</h2><ul><li>No PowerShell, na pasta do projeto: <code>python extracao\main.py</code> (só reprocessa se a Receita publicou dados novos).</li>"
+			        & "<li>No Power BI: <b>Página Inicial › Atualizar</b>. " & [Texto Última Carga] & ".</li></ul></div>"
+		displayFolder: 08 HTML
+		lineageTag: 18ab45d5-7ced-51f0-8bbd-6ad639079490
+
+	/// Quadro de qualidade da carga: lacunas, negativos e revisões.
+	measure 'HTML Qualidade' =
+			VAR _lac =
+			    CONCATENATEX (
+			        dLacuna,
+			        "<b>" & dLacuna[Grupo] & "</b>: " & FORMAT ( DATE ( INT ( dLacuna[InicioKey] / 10000 ), MOD ( INT ( dLacuna[InicioKey] / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) & " a " & FORMAT ( DATE ( INT ( dLacuna[FimKey] / 10000 ), MOD ( INT ( dLacuna[FimKey] / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ),
+			        "<br>",
+			        dLacuna[InicioKey], ASC
+			    )
+			VAR _anom =
+			    CONCATENATEX (
+			        dAnomalia,
+			        "<b>" & dAnomalia[Afeta] & "</b>: " & FORMAT ( DATE ( INT ( dAnomalia[InicioKey] / 10000 ), MOD ( INT ( dAnomalia[InicioKey] / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ) & IF ( dAnomalia[FimKey] <> dAnomalia[InicioKey], " a " & FORMAT ( DATE ( INT ( dAnomalia[FimKey] / 10000 ), MOD ( INT ( dAnomalia[FimKey] / 100 ), 100 ), 1 ), "mmm/yyyy", "pt-BR" ), "" ),
+			        "<br>",
+			        dAnomalia[InicioKey], ASC
+			    )
+			VAR _aj = [Ajuste de Reconciliação Total]
+			VAR _neg = CALCULATE ( [Valores Negativos], REMOVEFILTERS () )
+			VAR _negv = CALCULATE ( [Soma dos Negativos], REMOVEFILTERS () )
+			VAR _rel = CALCULATE ( [Ajustes Negativos Relevantes], REMOVEFILTERS () )
+			VAR _rev = [Revisões na Última Carga]
+			VAR _meses = CALCULATE ( [Meses com Dados], REMOVEFILTERS () )
+			RETURN
+			    "<style>.ql{font-family:Segoe UI,sans-serif;color:#1B2733;padding:10px 18px;font-size:13px}.ql .h{font-size:16px;font-weight:600;color:#0E2F4F;margin-bottom:8px}.ql table{width:100%;border-collapse:collapse}.ql td{padding:7px 4px;border-bottom:1px solid #E9EDF2;vertical-align:top}.ql td:first-child{color:#5B6B7D;width:46%}.ql b{color:#0E2F4F}.ql .ok{color:#2E8B57;font-weight:700}.ql .at{color:#B9770E;font-weight:700}</style>" & "<div class='ql'><div class='h'>Qualidade da carga</div><table>"
+			        & "<tr><td>Meses publicados</td><td><b>" & FORMAT ( _meses, "#,0", "pt-BR" ) & "</b> <span class='ok'>✔ sem meses faltando</span></td></tr>"
+			        & "<tr><td>Lacunas conhecidas da fonte</td><td>" & _lac & "</td></tr>"
+			        & "<tr><td>Anomalias conhecidas da fonte</td><td>" & _anom & "</td></tr>"
+			        & "<tr><td>Ajuste de reconciliação (Não distribuído por UF)</td><td><b>" & SWITCH ( TRUE (), ISBLANK ( _aj ), "–", ABS ( _aj ) >= 1E12, "R$ " & FORMAT ( _aj / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _aj ) >= 1E9, "R$ " & FORMAT ( _aj / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _aj / 1E6, "#,0.0", "pt-BR" ) & " mi" ) & "</b> para os totais mensais baterem com os oficiais</td></tr>"
+			        & "<tr><td>Valores negativos (ajustes)</td><td><b>" & FORMAT ( _neg, "#,0", "pt-BR" ) & "</b>, somando " & SWITCH ( TRUE (), ISBLANK ( _negv ), "–", ABS ( _negv ) >= 1E12, "R$ " & FORMAT ( _negv / 1E12, "#,0.00", "pt-BR" ) & " tri", ABS ( _negv ) >= 1E9, "R$ " & FORMAT ( _negv / 1E9, "#,0.0", "pt-BR" ) & " bi", "R$ " & FORMAT ( _negv / 1E6, "#,0.0", "pt-BR" ) & " mi" )
+			        & IF ( _rel > 0, "<br><span class='at'>⚠ " & FORMAT ( _rel, "0", "pt-BR" ) & " ajustes de R$ 100 mi ou mais</span>", "" ) & "</td></tr>"
+			        & "<tr><td>Revisões da Receita na última carga</td><td><b>" & FORMAT ( _rev, "#,0", "pt-BR" ) & "</b>"
+			        & IF ( _rev > 0, " <span class='at'>valores mudaram desde a carga anterior</span>", " <span class='ok'>✔</span>" ) & "</td></tr>"
+			        & "<tr><td>Última carga</td><td>" & [Texto Última Carga] & "</td></tr></table></div>"
+		displayFolder: 08 HTML
+		lineageTag: a141ae27-7b49-536c-aa39-88a4e225914b
+
+	column Coluna
+		dataType: string
+		isHidden
+		lineageTag: 405c21f0-62fd-5370-966e-feb478e0ebdc
+		summarizeBy: none
+		sourceColumn: Coluna
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source = #table(type table [Coluna = text], {})
+
+	annotation PBI_ResultType = Table
+

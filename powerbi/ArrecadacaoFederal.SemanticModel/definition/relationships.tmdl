@@ -1,0 +1,12 @@
+relationship e8a32836-ebb8-5bdf-969d-cd5cab941225
+	fromColumn: fArrecadacao.DataKey
+	toColumn: dCalendario.DataKey
+
+relationship aad12734-4497-5763-91da-e110fb6e196f
+	fromColumn: fArrecadacao.CodigoUF
+	toColumn: dUF.CodigoUF
+
+relationship 5d72c5f2-e83c-5295-8225-61edd8ee5135
+	fromColumn: fArrecadacao.CodigoTributo
+	toColumn: dTributo.CodigoTributo
+

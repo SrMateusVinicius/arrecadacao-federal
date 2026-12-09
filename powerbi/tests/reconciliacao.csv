@@ -1,0 +1,28 @@
+﻿Medida;Esperado (sem filtros);Onde conferir
+Ano de Referência;2026;Visão geral · subtítulo
+Texto Ano de Referência;2026 (jan–out);subtítulo
+Arrecadação Ano Ref;R$ 2,61 tri (2.614,2 bi);KPI Arrecadação no ano
+Arrecadação Ano Anterior Ref (R$ bi);2.367,4;matriz Tributos (total)
+Variação % Ano Ref;+10,4%;KPI Arrecadação no ano
+Média Mensal Ano Ref;R$ 261,4 bi;KPI Média mensal
+Arrecadação 12 Meses;R$ 3,13 tri (3.133,7 bi, inclui o ajuste de dez/2025);KPI Acumulado 12 meses
+Variação % 12 Meses;+10,4%;KPI Acumulado 12 meses
+% Administrada RFB Ano Ref;95,7%;KPI Administrada pela RFB
+UF Líder / %;São Paulo / 39,8%;KPI UF líder
+Concentração 3 Maiores UFs;64,5%;KPI Estados
+Região Líder / %;Sudeste / 65,3%;KPI Estados
+Grupo Líder / %;Receita Previdenciária / 23,3%;KPI Maior grupo
+Base Líder / %;Renda e Lucro / 38,9%;KPI Tributos
+Grupo Maior Alta / %;Outras Receitas Administradas / +47,3%;KPI Tributos
+Grupo Menor Variação / %;Receita Previdenciária / +5,8%;KPI Tributos (rótulo 'Menor alta')
+UF Maior Alta / %;Espírito Santo / +35,3%;KPI Estados
+UF Menor Variação / %;Distrito Federal / -59,3%;KPI Estados (rótulo 'Maior queda')
+Recorde Mensal;R$ 325,8 bi em jan/2026;KPI Série (bate com o número oficial de jan/2026)
+Crescimento Médio Anual;8,1% (2013–2025);KPI Série
+Mês Mais Forte;Janeiro (índice 1,18);KPI Série
+Valores Negativos;2.663;Sobre os dados
+Ajustes Negativos Relevantes;28;Sobre os dados
+Arrecadação por ano 2024 / 2025 (R$ bi);2.651,3 / 2.886,9;gráfico anual (tooltip)
+Filtro Ano = 2025: Arrecadação no ano / variação;R$ 2,89 tri / +8,9% vs 2024;KPI (bate com o oficial de R$ 2,887 tri)
+Ajuste de Reconciliação Total;R$ 31,1 bi (dez/2025);Sobre os dados › Qualidade
+Anomalias no Ano Ref (sem filtro / 2025);1 aviso (DF, jan/2026) / 2 avisos;subtítulo das páginas

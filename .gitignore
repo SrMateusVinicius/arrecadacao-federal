@@ -1,0 +1,27 @@
+# ---------- Ambiente Python (recriado com: pip install -r extracao\requirements.txt)
+.venv/
+__pycache__/
+*.pyc
+
+# ---------- Dados: a SILVER é versionada (o Power BI lê do GitHub); a BRONZE (CSV bruto) fica fora
+dados/bronze/
+
+# ---------- Logs: mudam a cada execução e têm caminhos da máquina
+logs/
+
+# ---------- Power BI: arquivos locais do Desktop
+# cache.abf guarda uma CÓPIA DOS DADOS do modelo
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# ---------- Pacotes e temporários
+*.zip
+*.tmp
+
+# ---------- Segredos: não temos nenhum hoje, mas a proteção já fica pronta
+.env
+*.key
+*.pem
+
+

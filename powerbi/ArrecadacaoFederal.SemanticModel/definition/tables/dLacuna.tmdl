@@ -1,0 +1,53 @@
+/// Lacunas conhecidas da fonte (períodos em que um grupo de tributos não aparece no arquivo da Receita). Desconectada: usada pelas medidas.
+table dLacuna
+	lineageTag: 8d28f6b8-e5f6-5274-b414-03c3aca6e0f2
+
+	/// Grupo de tributos afetado.
+	column Grupo
+		dataType: string
+		lineageTag: c6f622a1-ee81-5e1f-a8ac-23cf4d46c1e6
+		summarizeBy: none
+		sourceColumn: Grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primeiro mês da lacuna (AAAAMMDD).
+	column InicioKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 78e5a15f-1d42-528c-bb3a-b008825995a4
+		summarizeBy: none
+		sourceColumn: InicioKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Último mês da lacuna (AAAAMMDD).
+	column FimKey
+		dataType: int64
+		formatString: 0
+		lineageTag: bffa31a9-0071-5b85-a19b-6324708f4fc6
+		summarizeBy: none
+		sourceColumn: FimKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Explicação da lacuna.
+	column Motivo
+		dataType: string
+		lineageTag: 72829eac-f2b3-5e26-9a0f-669e01cbf93d
+		summarizeBy: none
+		sourceColumn: Motivo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dLacuna = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "dLacuna.parquet"]))),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"Grupo", type text}, {"InicioKey", Int64.Type}, {"FimKey", Int64.Type}, {"Motivo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

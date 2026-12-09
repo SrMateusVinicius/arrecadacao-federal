@@ -1,0 +1,59 @@
+/// Fato: arrecadação mensal por UF e tributo (R$ nominais). Origem: dados/silver/fArrecadacao.parquet.
+table fArrecadacao
+	lineageTag: 53ba0909-6e32-5fb6-a168-a43fb3f0ab8d
+
+	/// Primeiro dia do mês, AAAAMMDD. Liga com dCalendario.
+	column DataKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0e14b4b2-a01a-5ff8-8896-faa11dd641fe
+		summarizeBy: none
+		sourceColumn: DataKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Código IBGE da UF. Liga com dUF.
+	column CodigoUF
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d5456853-2e34-5f0b-8fb4-a1f0ab232e3e
+		summarizeBy: none
+		sourceColumn: CodigoUF
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Código do tributo. Liga com dTributo.
+	column CodigoTributo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2f73cd0d-4295-515c-874f-fe67e825a505
+		summarizeBy: none
+		sourceColumn: CodigoTributo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Valor arrecadado em R$ (pode ser negativo em ajustes da fonte). Use a medida [Arrecadação].
+	column Valor
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 5ac1c966-51f6-5863-8d28-72b0038f60c7
+		summarizeBy: sum
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fArrecadacao = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(pUrlDados, [RelativePath = "fArrecadacao.parquet"]))),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"DataKey", Int64.Type}, {"CodigoUF", Int64.Type}, {"CodigoTributo", Int64.Type}, {"Valor", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
