@@ -4,7 +4,7 @@
 
 Painel de Power BI com a **arrecadação dos tributos federais por estado e por tributo**, de janeiro de 2000 até o último mês publicado pela Receita Federal. Um pipeline em Python baixa os dados abertos da Receita, corrige os problemas do arquivo, valida contra os totais oficiais e grava tabelas prontas para o BI. O pipeline roda sozinho, toda semana, no GitHub Actions.
 
-![Visão geral do painel](powerbi/tests/previas/pgVisaoGeral.png)
+![Visão geral do painel](docs/img/visao-geral.png)
 
 ## Arquitetura
 
