@@ -36,7 +36,7 @@ extracao/                               pipeline Python
   main.py            orquestração, log e códigos de saída
 dados/silver/                           tabelas tratadas (Parquet), consumidas pelo Power BI
 powerbi/                                relatório em PBIP (TMDL + PBIR), ver powerbi/README.md
-docs/                                   metadados da fonte e catálogo de medidas DAX
+docs/                                   catálogo de medidas DAX e imagens do README
 ```
 
 ## O que o tratamento resolve
@@ -79,4 +79,4 @@ Códigos de saída: `0` ok · `1` erro inesperado · `2` dados reprovados · `3`
 
 ## Fonte
 
-Receita Federal do Brasil, dados abertos: [Arrecadação por Estado](https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv). Valores nominais em reais, como publicados.
+Receita Federal do Brasil, dados abertos: [Arrecadação por Estado](https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv). Valores nominais em reais, como publicados. O dicionário de dados (metadados do arquivo) está na mesma página de dados abertos da Receita.

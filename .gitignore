@@ -25,3 +25,6 @@ logs/
 *.pem
 
 
+
+# PDFs de terceiros (podem ter metadados pessoais)
+docs/*.pdf
